@@ -25,9 +25,20 @@ const env = name => String(process.env[name] || '').trim().replace(/^(['"])(.*)\
 const isPlaceholder = value => !value || /paste|your-key|your-password|change-me/i.test(value);
 
 const PORT = Number(process.env.PORT) || 3000;
-const API_KEY = isPlaceholder(env('GEMINI_API_KEY')) ? '' : env('GEMINI_API_KEY');
-const MODEL = env('GEMINI_MODEL') || 'gemini-3.8-flash';
+// ---- AI provider: Google Gemini (free tier) or OpenAI (paid, e.g. gpt-6-luna). Set AI_PROVIDER to choose. ----
+const GEMINI_KEY = isPlaceholder(env('GEMINI_API_KEY')) ? '' : env('GEMINI_API_KEY');
+const GEMINI_MODEL = env('GEMINI_MODEL') || 'gemini-3.8-flash';
 const GEMINI_BASE = (env('GEMINI_BASE_URL') || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
+const OPENAI_KEY = isPlaceholder(env('OPENAI_API_KEY')) ? '' : env('OPENAI_API_KEY');
+const OPENAI_MODEL = env('OPENAI_MODEL') || 'gpt-6-luna';
+const OPENAI_BASE = (env('OPENAI_BASE_URL') || 'https://api.openai.com').replace(/\/$/, '');
+const OPENAI_REASONING = ['none', 'low', 'medium', 'high', 'xhigh', 'max'].includes(env('OPENAI_REASONING_EFFORT')) ? env('OPENAI_REASONING_EFFORT') : '';
+const PROVIDER = ['gemini', 'openai'].includes(env('AI_PROVIDER').toLowerCase()) ? env('AI_PROVIDER').toLowerCase()
+  : GEMINI_KEY ? 'gemini' : OPENAI_KEY ? 'openai' : 'gemini';
+const API_KEY = PROVIDER === 'openai' ? OPENAI_KEY : GEMINI_KEY;
+const MODEL = PROVIDER === 'openai' ? OPENAI_MODEL : GEMINI_MODEL;
+const PROVIDER_NAME = PROVIDER === 'openai' ? 'OpenAI' : 'Google Gemini';
+const KEY_NAME = PROVIDER === 'openai' ? 'OPENAI_API_KEY' : 'GEMINI_API_KEY';
 const ALLOWED_ORIGINS = env('ALLOWED_ORIGINS').split(',').map(origin => origin.trim()).filter(Boolean);
 const RATE_LIMIT = Number(env('RATE_LIMIT_PER_MINUTE')) || 20;
 const ADMIN_PASSWORD = isPlaceholder(env('ADMIN_PASSWORD')) ? '' : env('ADMIN_PASSWORD');
@@ -154,10 +165,87 @@ async function handleTrack(req, res, cors) {
   send(res, 204, '', cors);
 }
 
+class UpstreamError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+async function askGemini(system, prompt) {
+  let upstream;
+  try {
+    upstream = await fetch(GEMINI_BASE + '/v1beta/models/' + encodeURIComponent(GEMINI_MODEL) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      }),
+      signal: AbortSignal.timeout(120_000)
+    });
+  } catch (error) {
+    console.error('Gemini request failed:', error.message);
+    throw new UpstreamError(502, 'The server could not reach the AI service.');
+  }
+  const data = await upstream.json().catch(() => ({}));
+  if (!upstream.ok) {
+    console.error('Gemini error', upstream.status, data.error?.message);
+    const reason = data.error?.details?.find(detail => detail.reason)?.reason || data.error?.status || '';
+    const keyProblem = /api[ _-]?key/i.test((data.error?.message || '') + ' ' + reason);
+    const message = upstream.status === 429 ? 'The free AI quota is used up for now. Try again in a minute, or tomorrow.'
+      : keyProblem ? 'Google rejected the server’s API key (' + (reason || upstream.status) + '): ' + (data.error?.message || '') +
+        ' Make a new key in Google AI Studio and update GEMINI_API_KEY, then restart or redeploy the server.'
+      : data.error?.message || 'The AI service returned an error.';
+    throw new UpstreamError(upstream.status === 429 ? 429 : 502, message);
+  }
+  const text = (data.candidates?.[0]?.content?.parts || []).filter(part => !part.thought && part.text).map(part => part.text).join('');
+  if (!text) throw new UpstreamError(502, data.promptFeedback?.blockReason ? 'The AI declined this request.' : 'The AI returned an empty answer. Try again.');
+  return text;
+}
+
+async function askOpenAI(system, prompt) {
+  // OpenAI Responses API. JSON mode keeps the answer machine-readable.
+  const body = { model: OPENAI_MODEL, instructions: system, input: prompt, text: { format: { type: 'json_object' } } };
+  if (OPENAI_REASONING) body.reasoning = { effort: OPENAI_REASONING };
+  const post = payload => fetch(OPENAI_BASE + '/v1/responses', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + OPENAI_KEY },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(180_000)
+  });
+  let upstream, data;
+  try {
+    upstream = await post(body);
+    data = await upstream.json().catch(() => ({}));
+    // If this model rejects JSON mode, ask again without it (the app can still read JSON from plain text).
+    if (upstream.status === 400 && /format|json_object/i.test(data.error?.message || '')) {
+      delete body.text;
+      upstream = await post(body);
+      data = await upstream.json().catch(() => ({}));
+    }
+  } catch (error) {
+    console.error('OpenAI request failed:', error.message);
+    throw new UpstreamError(502, 'The server could not reach the AI service.');
+  }
+  if (!upstream.ok) {
+    const code = data.error?.code || data.error?.type || '';
+    console.error('OpenAI error', upstream.status, code, data.error?.message);
+    const message = code === 'insufficient_quota' ? 'The OpenAI account has no credit left. Add credit at platform.openai.com → Billing, or set AI_PROVIDER=gemini to use the free Gemini model.'
+      : upstream.status === 429 ? 'Too many AI requests for the OpenAI account right now. Try again in a minute.'
+      : upstream.status === 401 ? 'OpenAI rejected the server’s API key (' + (code || 401) + '). Check OPENAI_API_KEY, then restart or redeploy the server.'
+      : code === 'model_not_found' || upstream.status === 404 ? 'This OpenAI account can’t use the model "' + OPENAI_MODEL + '". Check OPENAI_MODEL.'
+      : data.error?.message || 'The AI service returned an error.';
+    throw new UpstreamError(upstream.status === 429 ? 429 : 502, message);
+  }
+  const parts = (data.output || []).filter(item => item.type === 'message').flatMap(item => item.content || []);
+  const text = parts.filter(part => part.type === 'output_text').map(part => part.text).join('') || (typeof data.output_text === 'string' ? data.output_text : '');
+  if (!text) throw new UpstreamError(502, parts.some(part => part.type === 'refusal') ? 'The AI declined this request.' : 'The AI returned an empty answer. Try again.');
+  return text;
+}
+
 // ---------- POST /api/ai  { system, prompt, kind?, visitor?, session? }  ->  { text } ----------
 const AI_KINDS = new Set(['scan', 'suggest', 'characters', 'test']);
 async function handleAI(req, res, cors) {
-  if (!API_KEY) return send(res, 503, { error: 'The server has no GEMINI_API_KEY set.' }, cors);
+  if (!API_KEY) return send(res, 503, { error: 'The server has no ' + KEY_NAME + ' set.' }, cors);
   if (aiLimited(clientIp(req))) return send(res, 429, { error: 'Too many AI requests. Wait a minute and try again.' }, cors);
 
   let input;
@@ -171,46 +259,16 @@ async function handleAI(req, res, cors) {
   const logAI = (ok, status) => storeEvents([{
     ts: new Date().toISOString(), visitor: clip(input.visitor, 40), session: clip(input.session, 40), edition: null,
     type: 'ai', page: null, action: AI_KINDS.has(input.kind) ? input.kind : 'other', label: ok ? 'ok' : 'error',
-    x: null, y: null, vw: null, vh: null, meta: { ms: Date.now() - started, status, chars: prompt.length }
+    x: null, y: null, vw: null, vh: null, meta: { ms: Date.now() - started, status, chars: prompt.length, provider: PROVIDER, model: MODEL }
   }]);
-
-  let upstream;
   try {
-    upstream = await fetch(GEMINI_BASE + '/v1beta/models/' + encodeURIComponent(MODEL) + ':generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json' }
-      }),
-      signal: AbortSignal.timeout(120_000)
-    });
+    const text = await (PROVIDER === 'openai' ? askOpenAI(system, prompt) : askGemini(system, prompt));
+    logAI(true, 200);
+    send(res, 200, { text, model: MODEL, provider: PROVIDER }, cors);
   } catch (error) {
-    console.error('Gemini request failed:', error.message);
-    logAI(false, 0);
-    return send(res, 502, { error: 'The server could not reach the AI service.' }, cors);
+    logAI(false, error.status || 500);
+    send(res, error.status || 502, { error: error.message || 'The AI service returned an error.' }, cors);
   }
-
-  const data = await upstream.json().catch(() => ({}));
-  if (!upstream.ok) {
-    console.error('Gemini error', upstream.status, data.error?.message);
-    logAI(false, upstream.status);
-    const reason = data.error?.details?.find(detail => detail.reason)?.reason || data.error?.status || '';
-    const keyProblem = /api[ _-]?key/i.test((data.error?.message || '') + ' ' + reason);
-    const message = upstream.status === 429 ? 'The free AI quota is used up for now. Try again in a minute, or tomorrow.'
-      : keyProblem ? 'Google rejected the server’s API key (' + (reason || upstream.status) + '): ' + (data.error?.message || '') +
-        ' Make a new key in Google AI Studio and update GEMINI_API_KEY, then restart or redeploy the server.'
-      : data.error?.message || 'The AI service returned an error.';
-    return send(res, upstream.status === 429 ? 429 : 502, { error: message }, cors);
-  }
-  const text = (data.candidates?.[0]?.content?.parts || []).filter(part => !part.thought && part.text).map(part => part.text).join('');
-  if (!text) {
-    logAI(false, 200);
-    return send(res, 502, { error: data.promptFeedback?.blockReason ? 'The AI declined this request.' : 'The AI returned an empty answer. Try again.' }, cors);
-  }
-  logAI(true, 200);
-  send(res, 200, { text, model: MODEL }, cors);
 }
 
 // ---------- admin: password check (browser login box) ----------
@@ -324,7 +382,7 @@ const server = http.createServer(async (req, res) => {
   const cors = corsHeaders(req);
   try {
     if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) return send(res, 204, '', cors);
-    if (pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, ai: Boolean(API_KEY), model: MODEL, tracking: true }, cors);
+    if (pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, ai: Boolean(API_KEY), provider: PROVIDER, model: MODEL, tracking: true }, cors);
     if (pathname === '/api/ai') {
       if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' }, cors);
       return await handleAI(req, res, cors);
@@ -351,8 +409,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log('UnStuck is running at http://localhost:' + PORT);
-  console.log(API_KEY ? 'AI is on (model ' + MODEL + '). Key loaded: ' + API_KEY.slice(0, 4) + '…' + API_KEY.slice(-4) + ' (' + API_KEY.length + ' characters).'
-    : 'AI is off: add GEMINI_API_KEY to .env (locally) or to Render’s environment variables.');
+  console.log(API_KEY ? 'AI is on (' + PROVIDER_NAME + ', model ' + MODEL + '). Key loaded: ' + API_KEY.slice(0, 4) + '…' + API_KEY.slice(-4) + ' (' + API_KEY.length + ' characters).'
+    : 'AI is off: add ' + KEY_NAME + ' to .env (locally) or to Render’s environment variables' + (env('AI_PROVIDER') ? '' : ', or set AI_PROVIDER') + '.');
   console.log(ADMIN_PASSWORD ? 'Admin page: /admin' : 'Admin page is off: set ADMIN_PASSWORD.');
   console.log(useDatabase ? 'Stats are saved to Supabase (table ' + SUPABASE_TABLE + ').' : 'Stats are kept in memory only and reset when the server restarts. Set SUPABASE_URL and SUPABASE_SECRET_KEY to keep them.');
 });

@@ -5,7 +5,7 @@ A story-writing workshop: a timeline story map, a Worldbuilding section for char
 The project has two parts:
 
 - **Website:** `index.html`, `writer-desktop.html` and `writer-phone.html`.
-- **Backend:** `server.js`. It serves the website, forwards AI requests to Google Gemini (the API key is stored only on the server, so visitors never see it), and records anonymous usage stats for the admin page.
+- **Backend:** `server.js`. It serves the website, forwards AI requests to Google Gemini or OpenAI (the API key is stored only on the server, so visitors never see it), and records anonymous usage stats for the admin page.
 - **Admin page:** `admin.html`, shown at `/admin` after logging in with the admin password.
 
 ## Run it on your computer
@@ -43,6 +43,35 @@ If the website stays on GitHub Pages and only the backend runs on Render:
 
 1. In `writer-desktop.html` and `writer-phone.html`, set `const AI_SERVER = 'https://your-app.onrender.com';`.
 2. On Render, add `ALLOWED_ORIGINS=https://aellanguyen.github.io`.
+
+## Choosing the AI: Gemini or OpenAI
+
+The server works with either provider. Set `AI_PROVIDER` in `.env` (locally) or in Render's **Environment** settings:
+
+| | Google Gemini | OpenAI (GPT-6 Luna) |
+|---|---|---|
+| `AI_PROVIDER` | `gemini` | `openai` |
+| Key setting | `GEMINI_API_KEY` | `OPENAI_API_KEY` |
+| Model setting (optional) | `GEMINI_MODEL` (default `gemini-3.8-flash`) | `OPENAI_MODEL` (default `gpt-6-luna`) |
+| Cost | Free tier with daily limits | Paid per use; needs credit on the OpenAI account |
+| Get a key | [Google AI Studio](https://aistudio.google.com/app/apikey) | [OpenAI API keys](https://platform.openai.com/api-keys) |
+
+To switch to OpenAI on Render:
+
+1. Create an API key at platform.openai.com and add credit under **Billing**.
+2. In Render → **Environment**, add `OPENAI_API_KEY` (your `sk-…` key) and set `AI_PROVIDER` to `openai`.
+3. Click **Save, rebuild, and deploy**. The log should say `AI is on (OpenAI, model gpt-6-luna)`.
+
+To go back to Gemini, set `AI_PROVIDER` to `gemini`. Both keys can stay saved. The ✦ AI settings dialog shows which provider and model the server is using.
+
+## Languages: English and Tiếng Việt
+
+The **EN / VI** buttons in the top bar switch the whole interface between English and Vietnamese. The choice is remembered, and browsers set to Vietnamese start in Vietnamese. On phones, only the language you can switch to is shown.
+
+- Only interface text is translated. Story notes stay exactly as written, and saved data (such as character roles) is stored the same way in both languages.
+- The AI answers in the chosen language, but quotes evidence from your notes word for word.
+- Click stats on the admin page are recorded in English in both languages.
+- Translations live in `writer-desktop.html`: the `VI` list holds fixed text and `VI_PATTERNS` holds text with numbers or names in it. To add a translation, add the English text and its Vietnamese version to `VI`. Remember to copy the changes to `writer-phone.html` too.
 
 ## Admin page and stats
 

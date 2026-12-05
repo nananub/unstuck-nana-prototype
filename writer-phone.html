@@ -6,7 +6,7 @@
 <title>UnStuck — Writer workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display+SC:wght@700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f1f7fa;--white:#fff;--ink:#20272b;--muted:#53656f;--line:#a2b2bb;--blue:#d7ebf8;--strong:#285675;--red:#a73f2e;--radius:5px}
 *{box-sizing:border-box}body{margin:0;background:#e5edf2;color:var(--ink);font:16px/1.45 system-ui,sans-serif}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);border-radius:var(--radius);background:white;padding:8px 12px}button:hover{background:#edf5fa}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--strong);outline-offset:2px}button.primary{background:var(--blue);border-color:#779ab3;font-weight:650}button[aria-current=page]{background:var(--blue);border-color:#94bad3;font-weight:650}a{color:var(--strong)}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4cqw,41px);letter-spacing:-.045em;line-height:1.07}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:16px}small,.muted{color:var(--muted)}.mono{font:12px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.shell{min-height:100dvh;background:var(--paper)}.top{height:66px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:16px}.brand{font-size:22px;font-weight:800;letter-spacing:-.06em;display:flex;gap:10px;align-items:center;white-space:nowrap}.mark{width:25px;height:25px;border:1px solid var(--strong);background:var(--blue);border-radius:4px;display:grid;place-items:center;font:16px monospace}.top-project{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edition{font-size:13px;white-space:nowrap}.layout{display:grid;grid-template-columns:215px minmax(0,1fr);min-height:calc(100dvh - 66px)}aside.nav{border-right:1px solid var(--line);padding:30px 15px;background:#f8fbfd}.nav .mono{padding-left:10px;margin-bottom:12px}.nav button{width:100%;text-align:left;margin:2px 0;border-color:transparent;background:transparent;display:flex;align-items:center;gap:10px;font-size:14px}.nav button[aria-current=page]{background:var(--blue);border-color:#94bad3}.nav button:hover{background:#e8f2f8}.nav-icon{width:18px;text-align:center;color:var(--strong)}main{min-width:0;padding:30px clamp(16px,3cqw,42px) 36px}.crumb{margin-bottom:11px}.heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:23px}.heading p{margin-top:9px}.actions{display:flex;gap:7px;flex-wrap:wrap}.work{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:15px;align-items:start}.frame,.panel,.card{background:white;border:1px solid var(--line);border-radius:var(--radius);min-width:0}.frame{overflow:hidden}.bar,.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap}.bar{border-bottom:1px solid var(--line)}.foot{border-top:1px solid var(--line)}.foot small{font-size:13px}.surface{height:clamp(355px,55vh,610px);position:relative;overflow:hidden;touch-action:none;background-color:#f7fbfd;background-image:radial-gradient(#9eb2bf 1px,transparent 1px);background-size:20px 20px;cursor:grab}.surface:active{cursor:grabbing}.surface canvas,.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.node{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-width:104px;max-width:170px;text-align:left;box-shadow:2px 2px 0 #c7d4dc;line-height:1.25;background:#fff;cursor:grab}.node .mono{display:block;font-size:10px;margin-bottom:4px}.node strong{font-size:14px}.node.root{background:var(--blue);border-color:#7095ae}.node.selected{outline:2px solid #437290;outline-offset:2px}.node.note{background:#f9fbef;min-width:130px}.node.issue{background:#fbebe6;border-color:#b97061;color:var(--red);cursor:pointer}.node.issue .mono{color:var(--red)}.panel{padding:15px;display:grid;gap:12px}.panel hr{border:0;border-top:1px solid #dbe4e9;width:100%;margin:1px 0}.panel p{font-size:14px}.panel button{text-align:left}.status{font-size:13px;color:var(--muted)}.issue-text{color:var(--red)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}.card{display:grid;gap:11px;padding:16px;align-content:start}.card p{white-space:pre-wrap;overflow-wrap:anywhere}.fields{display:grid;gap:12px;max-width:720px}.fields label{display:grid;gap:6px;font-weight:600}input,textarea,select{max-width:100%;width:100%;background:white;border:1px solid var(--line);border-radius:4px;padding:9px 10px}textarea{min-height:100px;resize:vertical}dialog{width:min(460px,calc(100cqw - 26px));max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:5px;padding:20px;color:var(--ink)}dialog::backdrop{background:#25374450}dialog form{display:grid;gap:13px}dialog .actions{justify-content:end}.mobile-nav{display:none}.toast{position:fixed;bottom:16px;right:16px;background:#263d4b;color:white;padding:9px 14px;border-radius:4px;z-index:20;font-size:14px}.toast:empty{display:none}
@@ -585,12 +585,38 @@ html[data-edition=phone] .brand .mark,html[data-edition=phone] .brand .mark svg{
 .kbd{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 /* Node labels stay on one line; very long ones end with … instead of breaking mid-word. */
 .node .mono{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Language switch */
+.lang-switch{display:inline-flex;border:1px solid #5d4c38;border-radius:5px;overflow:hidden}
+html[data-edition] .shell .top-tools .lang-switch button{border:0;border-radius:0;padding:4px 8px;font-size:12.5px;font-weight:650;letter-spacing:.04em;min-width:0;background:transparent;color:#f1e3c4}
+html[data-edition] .shell .top-tools .lang-switch button[aria-pressed=true]{background:#c29a55;color:#21160a}
+html[data-edition] .shell .top-tools .lang-switch button:not([aria-pressed=true]):hover{background:#3b2e22}
+/* Vietnamese needs a heading font with Vietnamese letters (Cinzel has none). */
+html[lang=vi]{--display:'Playfair Display SC','Cinzel',Georgia,serif}
+@container app (max-width: 380px){
+  /* On very small phones show only the language you can switch to. */
+  html[data-edition] .shell .top-tools .lang-switch button[aria-pressed=true]{display:none}
+}
+
+/* Phone-width header: keep every control on one line in both languages. */
+@container app (max-width: 480px){
+  html[data-edition] .shell .top{gap:8px}
+  html[data-edition] .shell .top-tools{gap:4px}
+  html[data-edition] .shell .top-tools button{padding:3px 7px;min-width:0}
+  html[data-edition] .shell .top-tools [data-action=shortcuts]{display:none}
+  html[data-edition] .shell .top-tools .lang-switch button[aria-pressed=true]{display:none}
+  html[data-edition] .shell .top-tools .edition{font-size:11.5px;margin-left:2px}
+}
+@container app (max-width: 360px){
+  /* Tiny phones: the gear logo stands in for the name (the landing page shows it in full). */
+  html[data-edition] .shell .brand{font-size:0;gap:0}
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="3.927 3.927"/><circle cx="16" cy="16" r="10.6" fill="currentColor"/><circle cx="16" cy="16" r="6.4" fill="none" stroke="#241c15" stroke-width="1.4"/><circle cx="16" cy="16" r="2.6" fill="#241c15"/></svg></span>UnStuck</div><span class="top-project" id="projectName"></span>
-<div class="top-tools"><button type="button" data-action="undo" id="undoButton" aria-label="Undo">↶</button><button type="button" data-action="redo" id="redoButton" aria-label="Redo">↷</button><button type="button" data-action="ai-settings" id="aiButton" title="AI settings">✦ AI</button><button type="button" data-action="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button><a class="edition" id="edition"></a></div></header>
+<div class="top-tools"><button type="button" data-action="undo" id="undoButton" aria-label="Undo">↶</button><button type="button" data-action="redo" id="redoButton" aria-label="Redo">↷</button><button type="button" data-action="ai-settings" id="aiButton" title="AI settings">✦ AI</button><span class="lang-switch" role="group" aria-label="Language · Ngôn ngữ" data-no-i18n><button type="button" data-action="lang:en" lang="en" aria-label="English" title="English">EN</button><button type="button" data-action="lang:vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt">VI</button></span><button type="button" data-action="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button><a class="edition" id="edition"></a></div></header>
 <div class="layout"><aside class="nav"><p class="mono">Workspace</p><nav aria-label="Sections" id="navigation"></nav></aside>
 <div class="mobile-nav"><label class="mono" for="mobileNavigation">Workspace</label><select id="mobileNavigation"></select></div>
 <main id="screen"></main></div>
@@ -1566,6 +1592,7 @@ document.addEventListener('click',event => {
     case 'undo': restore('undo'); return;
     case 'redo': restore('redo'); return;
     case 'shortcuts': showShortcuts(); return;
+    case 'lang': setLanguage(arg); return;
     case 'map-focus': pendingFocus = arg; go('map'); return;
     case 'wb-tab': wbTab = arg; render(); return;
     case 'ai-settings': aiSettings(); return;
@@ -1814,12 +1841,13 @@ try { Object.assign(aiConfig, JSON.parse(localStorage.getItem(AI_STORE)) || {});
 let aiBusy = null;
 let aiServer = null; // {ok, ai, model} once /api/health answers
 const usingServer = () => Boolean(aiServer?.ai);
+const providerLabel = () => (aiServer?.provider === 'openai' ? 'OpenAI' : 'Google Gemini')+' · '+(aiServer?.model || '');
 const aiReady = () => usingServer() || Boolean(aiConfig.key);
 function updateAIButton() {
   const aiButton = $('#aiButton');
   if (!aiButton) return;
   aiButton.classList.toggle('ready',aiReady());
-  aiButton.title = usingServer() ? 'AI is on through the UnStuck server ('+aiServer.model+')' : aiConfig.key ? 'AI is on with your own key ('+aiConfig.model+')' : 'Set up the AI';
+  aiButton.title = usingServer() ? 'AI is on through the UnStuck server ('+providerLabel()+')' : aiConfig.key ? 'AI is on with your own key ('+aiConfig.model+')' : 'Set up the AI';
 }
 async function checkServer() {
   if (!AI_SERVER && !/^https?:$/.test(location.protocol)) return;
@@ -1832,18 +1860,18 @@ async function checkServer() {
 }
 
 function aiSettings(message = '') {
-  const status = usingServer() ? '<p class="ai-status ok">✓ Connected to the UnStuck server (model '+escape(aiServer.model)+'). No key needed here.</p>' :
-    aiServer ? '<p class="ai-status warn">The UnStuck server is running but has no API key. Add GEMINI_API_KEY to its .env file (or to Render’s environment variables) and restart it.</p>' :
+  const status = usingServer() ? '<p class="ai-status ok">✓ Connected to the UnStuck server ('+escape(providerLabel())+'). No key needed here.</p>' :
+    aiServer ? '<p class="ai-status warn">The UnStuck server is running but has no API key. Add the key to its .env file (or to Render’s environment variables) and restart it.</p>' :
     '<p class="ai-status warn">No UnStuck server found. If you opened the files with Live Server, run <code>npm start</code> and open <code>http://localhost:3000</code> instead, or paste your own key below.</p>';
   dialog('AI settings',
     (message ? '<p class="ai-note">'+escape(message)+'</p>' : '')+status+
-    '<p class="muted"><small>UnStuck uses Google’s Gemini API to scan for plot holes, suggest ideas and find characters.</small></p>'+
+    '<p class="muted"><small>UnStuck uses an AI model on its server (Google Gemini or OpenAI) to scan for plot holes, suggest ideas and find characters.</small></p>'+
     '<details class="own-key"'+(usingServer() ? '' : ' open')+'><summary>Use your own key instead</summary>'+
     '<p class="muted"><small>Only used when the server isn’t available. Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>. It is stored only in this browser.</small></p>'+
     '<label>Your Gemini API key<input name="key" type="password" autocomplete="off" spellcheck="false" value="'+escape(aiConfig.key)+'" placeholder="Paste your key"></label>'+
     '<label>Model <small>Default: '+AI_DEFAULT_MODEL+'</small><input name="model" value="'+escape(aiConfig.model)+'"></label></details>'+
     '<div class="actions">'+button('Test connection','ai-test')+'</div>'+
-    '<p class="muted"><small>On Google’s free tier, what you send may be used to improve Google’s products, so avoid pasting anything private.</small></p>',
+    '<p class="muted"><small>Your story is sent to the AI provider when you use AI features, so avoid pasting anything private.</small></p>',
     data => {
       aiConfig = {key:String(data.get('key') || '').trim(),model:String(data.get('model') || '').trim() || AI_DEFAULT_MODEL};
       try { localStorage.setItem(AI_STORE,JSON.stringify(aiConfig)); } catch {}
@@ -1866,6 +1894,7 @@ async function callServerAI(system, prompt) {
   return parseAIJson(String(data.text || ''));
 }
 async function callAI(system, prompt, config = aiConfig) {
+  if (language === 'vi') system += AI_LANGUAGE_RULE;
   if (usingServer() && !config.forceOwnKey) return callServerAI(system, prompt);
   if (!config.key) throw new Error('The AI isn’t set up. Start the UnStuck server or add your own key in AI settings.');
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(config.model || AI_DEFAULT_MODEL)+':generateContent';
@@ -2049,6 +2078,239 @@ async function findCharacters() {
     },'Add selected',true);
 }
 
+// ===== Language: English / Tiếng Việt =====
+// Interface text is translated on screen; story content and saved data are never changed.
+const VI = {
+  // Header, navigation, pages
+  'UnStuck — Writer workspace':'UnStuck — Xưởng viết truyện','Workspace':'Không gian làm việc','Projects':'Dự án','Story Map':'Bản đồ truyện','Worldbuilding':'Xây dựng thế giới','Organize':'Sắp xếp','Finalize':'Hoàn thiện',
+  'Choose a project to open its writing workspace.':'Chọn một dự án để mở không gian viết.','Follow the story from setup to payoff.':'Theo dõi câu chuyện từ mở đầu đến kết thúc.',
+  'Fill in character sheets, places and the rules of your world.':'Điền hồ sơ nhân vật, địa điểm và quy tắc thế giới truyện.','Compare story material by category.':'So sánh tư liệu truyện theo từng nhóm.',
+  'Review the relationships and save a version of your story.':'Xem lại các liên kết và lưu một phiên bản truyện.',
+  'Undo':'Hoàn tác','Redo':'Làm lại','Keyboard shortcuts':'Phím tắt','Desktop view':'Bản máy tính','Phone view':'Bản điện thoại','Set up the AI':'Thiết lập AI','AI settings':'Cài đặt AI',
+  'Hide menu':'Ẩn menu','Show menu':'Hiện menu','Story Map canvas':'Bảng bản đồ truyện','Story Map tools':'Công cụ bản đồ truyện','Worldbuilding sections':'Các mục xây dựng thế giới',
+  // Landing page
+  'Est. 2026 · The Story Engine Works':'Thành lập 2026 · Xưởng máy kể chuyện',
+  'A workshop for writers whose plots have knotted. Map the timeline, build your cast and your world, and let the engine find the threads that don’t line up.':'Xưởng viết cho những người có cốt truyện đang rối. Vẽ dòng thời gian, xây dựng nhân vật và thế giới, để cỗ máy tìm ra những sợi chỉ không khớp nhau.',
+  'Open the sample story':'Mở truyện mẫu','+ Start a new story':'+ Bắt đầu truyện mới','Start a new story':'Bắt đầu truyện mới','What UnStuck does':'UnStuck làm được gì',
+  'Lay beats along a timeline and hang characters, places and conflicts from them.':'Xếp các nhịp truyện theo dòng thời gian, gắn nhân vật, địa điểm và xung đột vào từng nhịp.',
+  'Character sheets':'Hồ sơ nhân vật','Wants, needs, flaws, arcs and voice. AI can find the characters hiding in your notes.':'Mong muốn, nhu cầu, khuyết điểm, hành trình và giọng nói. AI có thể tìm ra những nhân vật ẩn trong ghi chú của bạn.',
+  'World rules':'Quy tắc thế giới','Customs, politics, geography and rules, kept in one place your story can lean on.':'Phong tục, chính trị, địa lý và luật lệ, gom về một chỗ để câu chuyện dựa vào.',
+  'AI plot-hole engine':'Cỗ máy AI tìm lỗ hổng','Reads your whole story, quotes the notes that clash, and lets you test a fix as a branch first.':'Đọc toàn bộ truyện, trích dẫn những ghi chú mâu thuẫn, và cho bạn thử cách sửa trên một nhánh trước.',
+  'The library':'Thư viện','Your stories':'Truyện của bạn','Sample story':'Truyện mẫu','Story':'Truyện','Beats':'Nhịp truyện','Characters':'Nhân vật','Places':'Địa điểm','Open story':'Mở truyện','Rename':'Đổi tên',
+  'Begin with a title. Add beats, characters and places as you go.':'Bắt đầu với một tiêu đề. Thêm nhịp truyện, nhân vật và địa điểm dần dần.',
+  'UnStuck counts page visits and button clicks anonymously to improve the site. Your stories are saved in your browser and only leave it when you use the AI.':'UnStuck đếm lượt xem trang và lượt bấm nút một cách ẩn danh để cải thiện trang web. Truyện của bạn được lưu trong trình duyệt và chỉ được gửi đi khi bạn dùng AI.',
+  '✓ No open plot holes':'✓ Không còn lỗ hổng nào','Act III':'Hồi III','TENSION':'ÁP LỰC',
+  // Categories, labels and roles
+  'Plot':'Cốt truyện','Events':'Sự kiện','Locations':'Địa điểm','Conflicts':'Xung đột','Unsorted':'Chưa phân loại','Character':'Nhân vật','Location':'Địa điểm','Conflict':'Xung đột','Idea':'Ý tưởng',
+  'Plot beat':'Nhịp truyện','⚑ Major event':'⚑ Sự kiện chính','◎ Plot hole':'◎ Lỗ hổng cốt truyện','Alternate branch':'Nhánh thay thế','⚑ Conflict':'⚑ Xung đột','Other':'Khác',
+  'Protagonist':'Nhân vật chính','Deuteragonist':'Nhân vật chính thứ hai','Antagonist':'Phản diện','Supporting':'Nhân vật phụ','Mentor':'Người dẫn dắt','Love interest':'Đối tượng tình cảm','Foil':'Nhân vật đối chiếu','Minor':'Vai phụ nhỏ','Group':'Nhóm / tổ chức',
+  'Settlement':'Khu dân cư','Region':'Vùng','Building':'Công trình','Natural feature':'Cảnh quan tự nhiên','Realm / country':'Vương quốc / quốc gia','Vehicle / vessel':'Phương tiện / tàu thuyền',
+  // Map tools and popups
+  '+ Beat':'+ Nhịp','+ Idea':'+ Ý tưởng','+ Note':'+ Ghi chú','+ Character':'+ Nhân vật','+ Place':'+ Địa điểm','Rotate knot':'Xoay nút thắt','Reset':'Đặt lại','Replay knots':'Hiện lại nút thắt',
+  'Two-finger pan · Pinch to zoom · Drag to select':'Kéo hai ngón để di chuyển · Chụm để thu phóng · Kéo để chọn','Drag on the board to rotate the knot':'Kéo trên bảng để xoay nút thắt',
+  '✦ Scan with AI':'✦ Quét bằng AI','Scanning…':'Đang quét…','Not scanned yet':'Chưa quét','No open plot holes':'Không còn lỗ hổng','Close':'Đóng','Details':'Chi tiết','Suggestions':'Gợi ý','Experiment':'Thử nghiệm',
+  'Node details':'Chi tiết ghi chú','Edit note':'Sửa ghi chú','Open full sheet':'Mở hồ sơ đầy đủ','Connect notes':'Nối ghi chú','Remove':'Xoá','Double-click to edit':'Nhấp đúp để sửa','Add a description':'Thêm mô tả',
+  'Drag to resize':'Kéo để đổi kích thước','Resize node popup with drag or arrow keys':'Đổi kích thước bảng chi tiết bằng cách kéo hoặc dùng phím mũi tên',
+  'AI suggestions based on your whole story':'Gợi ý của AI dựa trên toàn bộ câu chuyện','Sample suggestions':'Gợi ý mẫu','Starter suggestions':'Gợi ý khởi đầu','Try an alternate direction as a branch.':'Thử một hướng khác dưới dạng nhánh.',
+  '✦ Ask AI for ideas':'✦ Hỏi AI ý tưởng','✦ Ask AI for other fixes':'✦ Hỏi AI cách sửa khác','Thinking…':'Đang suy nghĩ…','Add node':'Thêm ghi chú','Try branch':'Thử nhánh','Write a branch':'Viết một nhánh','Use this branch':'Dùng nhánh này',
+  'Show the cause':'Cho thấy nguyên nhân','Show the consequence':'Cho thấy hệ quả','Evidence from your notes':'Bằng chứng từ ghi chú của bạn','Why:':'Lý do:','Fix':'Sửa',
+  'Connect story notes':'Nối các ghi chú truyện','From':'Từ','To':'Đến','Connect':'Nối','Remove this note?':'Xoá ghi chú này?','New alternate branch':'Nhánh thay thế mới','What changes?':'Điều gì thay đổi?',
+  'Start your timeline':'Bắt đầu dòng thời gian','No notes yet':'Chưa có ghi chú','Add a story beat or collect rough ideas first.':'Hãy thêm một nhịp truyện hoặc ghi lại vài ý tưởng thô trước.',
+  // Worldbuilding
+  'Cast development':'Mức độ phát triển nhân vật','Sheet complete':'Hồ sơ hoàn thành','Wants':'Mong muốn','Needs':'Nhu cầu','Flaw':'Khuyết điểm','Not yet written':'Chưa viết','Open sheet':'Mở hồ sơ','Show on map':'Xem trên bản đồ',
+  '✦ Find characters with AI':'✦ Tìm nhân vật bằng AI','Reading the story…':'Đang đọc truyện…','No characters yet':'Chưa có nhân vật',
+  'Start with your protagonist: what do they want, and what stands in their way? Or let the AI read your notes and list the characters it finds.':'Hãy bắt đầu với nhân vật chính: họ muốn gì, và điều gì cản đường họ? Hoặc để AI đọc ghi chú và liệt kê các nhân vật nó tìm thấy.',
+  'No places yet':'Chưa có địa điểm','Add the settings where your scenes happen.':'Thêm những bối cảnh nơi các cảnh truyện diễn ra.','Era':'Thời đại','Customs':'Phong tục','Story role':'Vai trò trong truyện','World notes':'Ghi chú thế giới',
+  'Foundations':'Nền tảng','Geography':'Địa lý','Society':'Xã hội','Culture':'Văn hoá','Systems':'Hệ thống','History':'Lịch sử','Reference':'Tham khảo',
+  'Premise & tone':'Tiền đề & giọng điệu','What this world feels like, in a line or two':'Thế giới này mang cảm giác gì, trong một hai dòng','Era & time period':'Thời đại & giai đoạn','Genre conventions':'Đặc trưng thể loại','What readers will expect':'Điều người đọc sẽ chờ đợi',
+  'Landscape & landmarks':'Cảnh quan & địa danh','Climate & seasons':'Khí hậu & mùa','Power & politics':'Quyền lực & chính trị','Who rules and how decisions are made':'Ai cai trị và quyết định được đưa ra thế nào',
+  'Economy & trade':'Kinh tế & buôn bán','Social classes & roles':'Tầng lớp & vai trò xã hội','Family & kinship':'Gia đình & họ hàng','Beliefs & religion':'Tín ngưỡng & tôn giáo','Customs, rituals & festivals':'Phong tục, nghi lễ & lễ hội',
+  'Language & naming':'Ngôn ngữ & cách đặt tên','Food, dress & daily life':'Ăn uống, trang phục & đời sống','Technology':'Công nghệ','Magic or special rules':'Phép thuật hoặc luật đặc biệt','Leave empty for a realistic setting':'Để trống nếu bối cảnh hiện thực',
+  'Costs & limits':'Cái giá & giới hạn','What the rules forbid: a source of conflict':'Điều luật lệ cấm đoán: một nguồn xung đột','Key past events':'Sự kiện quan trọng trong quá khứ','Ongoing tensions':'Căng thẳng đang diễn ra',
+  'Glossary':'Thuật ngữ','Sections':'Các mục','One term per line: term — meaning':'Mỗi dòng một thuật ngữ: thuật ngữ — nghĩa','Sources & inspiration':'Nguồn & cảm hứng',
+  // Edit dialog and sheets
+  'New character':'Nhân vật mới','Edit character':'Sửa nhân vật','New place':'Địa điểm mới','Edit place':'Sửa địa điểm','New idea':'Ý tưởng mới','New note':'Ghi chú mới','Edit idea':'Sửa ý tưởng',
+  'Title':'Tiêu đề','Category':'Nhóm','Notes':'Ghi chú','Character sheet':'Hồ sơ nhân vật','Place details':'Chi tiết địa điểm','Choose…':'Chọn…','Timeline order':'Thứ tự thời gian','For plot beats and events':'Dành cho nhịp truyện và sự kiện',
+  'Attach flag to':'Gắn vào nhịp','First beat':'Nhịp đầu tiên','Cancel':'Huỷ','Save':'Lưu','Create':'Tạo','Done':'Xong','Select':'Chọn','Open':'Mở','Edit':'Sửa',
+  'Role':'Vai trò','Age':'Tuổi','e.g. 46':'vd. 46','Occupation':'Nghề nghiệp','What they do all day':'Họ làm gì hằng ngày','Appearance':'Ngoại hình','Build, clothing, distinguishing marks':'Vóc dáng, trang phục, đặc điểm nhận dạng',
+  'Personality':'Tính cách','Temperament, habits, contradictions':'Tính khí, thói quen, mâu thuẫn','Want (outer goal)':'Mong muốn (mục tiêu bên ngoài)','What they consciously pursue':'Điều họ chủ động theo đuổi',
+  'Need (inner truth)':'Nhu cầu (sự thật bên trong)','What they must learn or accept':'Điều họ phải học hoặc chấp nhận','Flaw & fear':'Khuyết điểm & nỗi sợ','What holds them back':'Điều kìm hãm họ',
+  'Backstory':'Quá khứ','The wound or formative events':'Vết thương hoặc biến cố định hình','Arc':'Hành trình thay đổi','Who they are at the start vs. the end':'Họ là ai lúc đầu so với lúc cuối',
+  'Relationships':'Các mối quan hệ','Ties and tensions with other characters':'Gắn bó và căng thẳng với nhân vật khác','Voice & speech':'Giọng nói & cách nói','Vocabulary, rhythm, catchphrases':'Vốn từ, nhịp điệu, câu cửa miệng',
+  'Type':'Loại','Where it is':'Nằm ở đâu','Region, or position relative to other places':'Vùng, hoặc vị trí so với nơi khác','Era & time':'Thời đại & thời gian','When the story visits it':'Khi câu chuyện ghé qua nơi này',
+  'Sights, sounds & smells':'Hình ảnh, âm thanh & mùi hương','Details a reader can feel':'Chi tiết người đọc cảm nhận được','Who lives or works here':'Ai sống hoặc làm việc ở đây','Local customs & rules':'Phong tục & luật lệ địa phương',
+  'Role in the story':'Vai trò trong truyện','Which beats happen here and why':'Nhịp truyện nào diễn ra ở đây và vì sao',
+  'Characters found in your notes':'Nhân vật tìm thấy trong ghi chú','Tick the ones to add. You can edit their sheets afterwards.':'Đánh dấu những nhân vật muốn thêm. Bạn có thể sửa hồ sơ sau.','Add selected':'Thêm mục đã chọn',
+  // Projects dialogs
+  'New story project':'Dự án truyện mới','Rename project':'Đổi tên dự án','Project name':'Tên dự án',
+  // Organize / finalize
+  'Suggest categories':'Gợi ý phân loại','No category matches found in unsorted notes.':'Không tìm thấy nhóm phù hợp cho ghi chú chưa phân loại.','Categorized':'Đã phân loại',
+  'Story outline':'Dàn ý truyện','Story relationships':'Liên kết trong truyện','Review map':'Xem bản đồ','Save version':'Lưu phiên bản','Saved version':'Phiên bản đã lưu','No saved version yet.':'Chưa có phiên bản nào được lưu.',
+  'Download snapshot':'Tải bản lưu xuống','Version saved.':'Đã lưu phiên bản.','Open worldbuilding':'Mở xây dựng thế giới','All plot holes resolved.':'Đã giải quyết mọi lỗ hổng.','AI scan found no plot holes.':'AI không tìm thấy lỗ hổng nào.',
+  'Not scanned for plot holes yet.':'Chưa quét lỗ hổng cốt truyện.',
+  // AI settings
+  'UnStuck uses an AI model on its server (Google Gemini or OpenAI) to scan for plot holes, suggest ideas and find characters.':'UnStuck dùng một mô hình AI trên máy chủ (Google Gemini hoặc OpenAI) để quét lỗ hổng, gợi ý ý tưởng và tìm nhân vật.',
+  'Use your own key instead':'Dùng khoá riêng của bạn','Only used when the server isn’t available. Get a free key at':'Chỉ dùng khi máy chủ không hoạt động. Lấy khoá miễn phí tại','. It is stored only in this browser.':'. Khoá chỉ được lưu trong trình duyệt này.',
+  'Your Gemini API key':'Khoá Gemini API của bạn','Paste your key':'Dán khoá của bạn','Model':'Mô hình','Test connection':'Kiểm tra kết nối',
+  'Your story is sent to the AI provider when you use AI features, so avoid pasting anything private.':'Khi dùng tính năng AI, truyện của bạn được gửi tới nhà cung cấp AI, vì vậy đừng dán nội dung riêng tư.',
+  'No UnStuck server found. If you opened the files with Live Server, run':'Không tìm thấy máy chủ UnStuck. Nếu bạn mở tệp bằng Live Server, hãy chạy','and open':'rồi mở','instead, or paste your own key below.':', hoặc dán khoá riêng của bạn bên dưới.',
+  'The UnStuck server is running but has no API key. Add the key to its .env file (or to Render’s environment variables) and restart it.':'Máy chủ UnStuck đang chạy nhưng chưa có khoá API. Thêm khoá vào tệp .env (hoặc biến môi trường trên Render) rồi khởi động lại.',
+  'The AI isn’t set up yet. Start the UnStuck server, or add your own free Gemini key.':'AI chưa được thiết lập. Hãy chạy máy chủ UnStuck, hoặc thêm khoá Gemini miễn phí của bạn.',
+  // Shortcuts dialog
+  'Close the open popup':'Đóng bảng đang mở','Scroll / two-finger drag':'Cuộn / kéo hai ngón','Pan the story map':'Di chuyển bản đồ truyện','Zoom the story map':'Thu phóng bản đồ truyện','Drag on empty board':'Kéo trên vùng trống',
+  'Select several nodes':'Chọn nhiều ghi chú','Double-click a node':'Nhấp đúp vào ghi chú','Centre it on screen':'Đưa nó vào giữa màn hình','Double-click a description':'Nhấp đúp vào mô tả','Edit it in place':'Sửa ngay tại chỗ',
+  // Toasts and errors
+  'Undone.':'Đã hoàn tác.','Redone.':'Đã làm lại.','Nothing to undo.':'Không có gì để hoàn tác.','Nothing to redo.':'Không có gì để làm lại.','Reading your story…':'Đang đọc truyện của bạn…','Testing…':'Đang kiểm tra…',
+  'No plot holes found. Your timeline holds together.':'Không tìm thấy lỗ hổng. Dòng thời gian của bạn chặt chẽ.','New suggestions ready.':'Đã có gợi ý mới.','No new characters found in your notes.':'Không tìm thấy nhân vật mới trong ghi chú.',
+  'No characters added.':'Chưa thêm nhân vật nào.','Beat added. Plot hole resolved.':'Đã thêm nhịp truyện. Lỗ hổng đã được giải quyết.','Node added.':'Đã thêm ghi chú.','Alternate branch added.':'Đã thêm nhánh thay thế.',
+  'Add at least two story beats before scanning.':'Hãy thêm ít nhất hai nhịp truyện trước khi quét.','Write a few story notes first.':'Hãy viết vài ghi chú truyện trước.','Add at least two notes to make a connection.':'Cần ít nhất hai ghi chú để tạo liên kết.',
+  'Choose two different notes.':'Hãy chọn hai ghi chú khác nhau.','The AI is still working…':'AI vẫn đang xử lý…','Something went wrong with the AI.':'Đã có lỗi với AI.','AI settings saved.':'Đã lưu cài đặt AI.','AI is off.':'AI đang tắt.',
+  'Server connection works.':'Kết nối máy chủ hoạt động.','Your key works.':'Khoá của bạn hoạt động.','Connected, but the reply was unexpected.':'Đã kết nối, nhưng câu trả lời không như mong đợi.',
+  'No server found. Paste a key first, or start the UnStuck server.':'Không tìm thấy máy chủ. Hãy dán khoá trước, hoặc chạy máy chủ UnStuck.',
+  'Could not reach the AI service. Check your internet connection.':'Không kết nối được dịch vụ AI. Hãy kiểm tra Internet.','Could not reach the UnStuck server. Is it running?':'Không kết nối được máy chủ UnStuck. Máy chủ có đang chạy không?',
+  'Could not read the AI’s answer. Try again.':'Không đọc được câu trả lời của AI. Hãy thử lại.','The AI had no suggestions this time. Try again.':'Lần này AI chưa có gợi ý. Hãy thử lại.',
+  'The AI returned an empty answer. Try again.':'AI trả về câu trả lời trống. Hãy thử lại.','The AI declined this request.':'AI đã từ chối yêu cầu này.',
+  'The free AI quota is used up for now. Try again in a minute, or tomorrow.':'Đã hết lượt AI miễn phí. Hãy thử lại sau một phút, hoặc ngày mai.','The API key was not accepted. Check it in AI settings.':'Khoá API không được chấp nhận. Hãy kiểm tra trong Cài đặt AI.',
+  'The AI isn’t set up. Start the UnStuck server or add your own key in AI settings.':'AI chưa được thiết lập. Hãy chạy máy chủ UnStuck hoặc thêm khoá riêng trong Cài đặt AI.',
+  'Too many AI requests. Wait a minute and try again.':'Quá nhiều yêu cầu AI. Hãy đợi một phút rồi thử lại.','The server could not reach the AI service.':'Máy chủ không kết nối được dịch vụ AI.',
+  'Too many AI requests for the OpenAI account right now. Try again in a minute.':'Tài khoản OpenAI đang nhận quá nhiều yêu cầu. Hãy thử lại sau một phút.',
+  'The OpenAI account has no credit left. Add credit at platform.openai.com → Billing, or set AI_PROVIDER=gemini to use the free Gemini model.':'Tài khoản OpenAI đã hết tín dụng. Hãy nạp thêm tại platform.openai.com → Billing, hoặc đặt AI_PROVIDER=gemini để dùng Gemini miễn phí.',
+  'Saved the reference name. Prototype attachments are limited to 750 KB.':'Đã lưu tên tệp tham khảo. Tệp đính kèm giới hạn 750 KB.','Possible plot hole':'Lỗ hổng có thể có','Open plot hole':'Lỗ hổng chưa xử lý','Missing beat':'Nhịp truyện còn thiếu','What happened here?':'Chuyện gì đã xảy ra ở đây?'
+};
+// Text with numbers or names inside: [pattern, Vietnamese replacement].
+const VI_PATTERNS = [
+  [/^(\d+) plot holes?$/,'$1 lỗ hổng'],
+  [/^◎ (\d+) plot holes? to untangle$/,'◎ $1 lỗ hổng cần gỡ'],
+  [/^Plot beat · (\d+)$/,'Nhịp truyện · $1'],
+  [/^⚑ Major event · (\d+)$/,'⚑ Sự kiện chính · $1'],
+  [/^♟ (.+)$/,(m,role)=>'♟ '+(VI[role] || role)],
+  [/^Age (.+)$/,'Tuổi $1'],
+  [/^(Plot|Characters|Events|Locations|Conflicts|Unsorted) · (\d+)$/,(m,cat,n)=>VI[cat]+' · '+n],
+  [/^Character sheets (\d+)% complete$/,'Hồ sơ nhân vật hoàn thành $1%'],
+  [/^World notes (\d+)\/(\d+) fields written$/,'Ghi chú thế giới: đã viết $1/$2 mục'],
+  [/^(\d+) custom connections$/,'$1 liên kết tự tạo'],
+  [/^(\d+) plot hole\(s\) to review\.$/,'$1 lỗ hổng cần xem lại.'],
+  [/^(\d+) notes captured$/,'Đã ghi lại $1 ghi chú'],
+  [/^Found (\d+) plot holes?\. Select a red node to fix it\.$/,'Tìm thấy $1 lỗ hổng. Chọn ghi chú màu đỏ để sửa.'],
+  [/^Double-checking (\d+) possible problem\(s\)…$/,'Đang kiểm tra lại $1 vấn đề có thể có…'],
+  [/^Added (\d+) characters?\.$/,'Đã thêm $1 nhân vật.'],
+  [/^Undo \((.+)\)$/,'Hoàn tác ($1)'],[/^Redo \((.+)\)$/,'Làm lại ($1)'],
+  [/^Default: (.+)$/,'Mặc định: $1'],
+  [/^✓ Connected to the UnStuck server \((.+)\)\. No key needed here\.$/,'✓ Đã kết nối máy chủ UnStuck ($1). Không cần khoá ở đây.'],
+  [/^AI is on through the UnStuck server \((.+)\)$/,'AI đang chạy qua máy chủ UnStuck ($1)'],
+  [/^AI is on with your own key \((.+)\)$/,'AI đang chạy bằng khoá riêng của bạn ($1)'],
+  [/^(\S+) \+ (Shift \+ )?(Z|Y)$/,'$1 + $2$3'],
+  [/^(Ctrl|⌘) \+ scroll \/ pinch$/,'$1 + cuộn / chụm'],
+  [/^While you are typing in a field, (.+) \+ Z undoes your typing instead\.$/,'Khi đang gõ trong ô nhập, $1 + Z sẽ hoàn tác phần bạn vừa gõ.'],
+  [/^Add a moment before “(.+)” that shows what causes it\.$/,'Thêm một khoảnh khắc trước “$1” cho thấy nguyên nhân.'],
+  [/^Add a follow-up to “(.+)” that changes what a character can do next\.$/,'Thêm một diễn biến sau “$1” làm thay đổi điều nhân vật có thể làm tiếp theo.']
+];
+// Tell the AI which language to answer in (evidence quotes stay word for word).
+const AI_LANGUAGE_RULE = ' Write every text value in your JSON answer in Vietnamese, except quotes copied from the notes: copy those exactly as written. Keep the JSON keys in English.';
+
+let language = 'en';
+try { language = localStorage.getItem('unstuck-lang') || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en'); } catch {}
+if (!['en','vi'].includes(language)) language = 'en';
+const originalText = new WeakMap(), originalAttrs = new WeakMap(), lastTranslated = new WeakMap();
+const I18N_ATTRS = ['placeholder','title','aria-label'];
+
+function translateText(text) {
+  if (language !== 'vi' || !text) return text;
+  const lead = text.match(/^\s*/)[0], trail = text.match(/\s*$/)[0], core = text.trim();
+  if (!core) return text;
+  if (VI[core]) return lead+VI[core]+trail;
+  for (const [pattern,replacement] of VI_PATTERNS) if (pattern.test(core)) return lead+core.replace(pattern,replacement)+trail;
+  if (core.includes('\n')) {
+    const lines = core.split('\n');
+    const out = lines.map(line=>translateText(line));
+    if (out.some((line,i)=>line !== lines[i])) return lead+out.join('\n')+trail;
+  }
+  return text;
+}
+const skipTranslation = node => {
+  const el = node.nodeType === 1 ? node : node.parentElement;
+  return !el || el.closest('script, style, textarea, [contenteditable], [data-no-i18n]');
+};
+function localizeNode(root) {
+  if (language !== 'vi' || !root) return;
+  if (root.nodeType === 3) { localizeTextNode(root); return; }
+  if (root.nodeType !== 1 || skipTranslation(root)) return;
+  const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) localizeTextNode(node);
+  [root,...root.querySelectorAll('[placeholder],[title],[aria-label]')].forEach(localizeAttrs);
+}
+function localizeTextNode(node) {
+  if (skipTranslation(node)) return;
+  const value = node.nodeValue;
+  if (lastTranslated.get(node) === value) return;
+  const parent = node.parentElement;
+  // Options without a value would otherwise start saving the translated text.
+  if (parent?.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value',parent.textContent);
+  const translated = translateText(value);
+  originalText.set(node,value);
+  if (translated !== value) { lastTranslated.set(node,translated); node.nodeValue = translated; }
+}
+function localizeAttrs(el) {
+  // Hints inside writing boxes (placeholders) are interface text, so they are translated; what you type is not.
+  if (el.closest('script, style, [contenteditable], [data-no-i18n]')) return;
+  const saved = originalAttrs.get(el) || {};
+  for (const attr of I18N_ATTRS) {
+    const value = el.getAttribute(attr);
+    if (value === null || value === saved[attr+':done']) continue;
+    saved[attr] = value;
+    const translated = translateText(value);
+    if (translated !== value) { saved[attr+':done'] = translated; el.setAttribute(attr,translated); }
+  }
+  originalAttrs.set(el,saved);
+}
+function restoreEnglish() {
+  const walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) if (originalText.has(node) && lastTranslated.get(node) === node.nodeValue) node.nodeValue = originalText.get(node);
+  for (const el of document.querySelectorAll('[placeholder],[title],[aria-label]')) {
+    const saved = originalAttrs.get(el);
+    if (!saved) continue;
+    for (const attr of I18N_ATTRS) if (saved[attr] !== undefined && el.getAttribute(attr) === saved[attr+':done']) el.setAttribute(attr,saved[attr]);
+  }
+}
+// The English text behind an element, e.g. for anonymous click stats.
+function englishTextOf(el) {
+  let text = '';
+  const walker = document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) text += lastTranslated.get(node) === node.nodeValue ? originalText.get(node) : node.nodeValue;
+  return text;
+}
+function applyLanguageChrome() {
+  document.documentElement.lang = language;
+  document.title = language === 'vi' ? VI['UnStuck — Writer workspace'] : 'UnStuck — Writer workspace';
+  document.querySelectorAll('[data-action^="lang:"]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.action === 'lang:'+language)));
+}
+function setLanguage(next) {
+  if (next === language || !['en','vi'].includes(next)) return;
+  if (language === 'vi') restoreEnglish();
+  language = next;
+  try { localStorage.setItem('unstuck-lang',language); } catch {}
+  applyLanguageChrome();
+  render();
+  updateHistoryButtons();
+  updateAIButton();
+  localizeNode(document.body);
+  notify(language === 'vi' ? 'Đã chuyển sang tiếng Việt.' : 'Switched to English.');
+}
+new MutationObserver(mutations=>{
+  if (language !== 'vi') return;
+  for (const mutation of mutations) {
+    if (mutation.type === 'childList') mutation.addedNodes.forEach(localizeNode);
+    else if (mutation.type === 'characterData') localizeTextNode(mutation.target);
+    else if (mutation.type === 'attributes') localizeAttrs(mutation.target);
+  }
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTRS});
+applyLanguageChrome();
+// Translate what is already on the page (header, menu) when it loads in Vietnamese.
+if (language === 'vi') localizeNode(document.body);
+
 // ===== Anonymous usage stats =====
 // When the UnStuck server is running, page views and button clicks are sent to /api/track for the
 // admin page. Only page names, button names and click positions are sent, never story text.
@@ -2094,7 +2356,7 @@ document.addEventListener('click',event=>{
     label = ['beat','flag','note','issue','alternate'].find(kind=>target.classList.contains(kind)) || 'node';
   } else {
     action = (target.dataset.action || (target.tagName === 'A' ? 'link' : target.tagName.toLowerCase())).split(':')[0];
-    label = target.hasAttribute('download') ? 'attachment' : target.textContent.replace(/\s+/g,' ').trim().slice(0,40);
+    label = target.hasAttribute('download') ? 'attachment' : englishTextOf(target).replace(/\s+/g,' ').trim().slice(0,40);
   }
   const docMode = page === 'projects';
   const hasPosition = event.detail > 0;
