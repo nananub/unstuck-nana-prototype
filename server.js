@@ -1,4 +1,4 @@
-// UnStuck backend
+// Inktrigue backend
 // - Serves the website.
 // - Forwards AI requests to Google Gemini (the API key stays on the server).
 // - Records anonymous usage stats and shows them on a password-protected /admin page.
@@ -46,6 +46,13 @@ const SUPABASE_URL = env('SUPABASE_URL').replace(/\/$/, '');
 const SUPABASE_KEY = isPlaceholder(env('SUPABASE_SECRET_KEY')) ? '' : env('SUPABASE_SECRET_KEY');
 const SUPABASE_TABLE = env('SUPABASE_TABLE') || 'unstuck_events';
 const useDatabase = Boolean(SUPABASE_URL && SUPABASE_KEY);
+const ACCOUNTS_TABLE = env('SUPABASE_ACCOUNTS_TABLE') || 'inktrigue_accounts';
+const STORIES_TABLE = env('SUPABASE_STORIES_TABLE') || 'inktrigue_stories';
+// Signs login tokens. Set AUTH_SECRET on Render; without it a secret is derived from the other keys
+// (so "Remember me" logins survive restarts as long as those keys don't change).
+const AUTH_SECRET = (!isPlaceholder(env('AUTH_SECRET')) && env('AUTH_SECRET')) ||
+  crypto.createHash('sha256').update('inktrigue-auth|' + SUPABASE_KEY + '|' + ADMIN_PASSWORD + '|' + (SUPABASE_KEY || ADMIN_PASSWORD ? '' : crypto.randomUUID())).digest('hex');
+const MAX_STORIES = 4_000_000;
 const MAX_BODY = 1_500_000;
 
 // Only these files are public. Everything else (server.js, .env, admin.html…) is never served directly.
@@ -71,6 +78,8 @@ function makeLimiter(perMinute) {
 const aiLimited = makeLimiter(RATE_LIMIT);
 const trackLimited = makeLimiter(120);
 const loginLimited = makeLimiter(10);
+const authLimited = makeLimiter(12);
+const storyLimited = makeLimiter(90);
 const clientIp = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
 function send(res, status, body, headers = {}) {
@@ -86,7 +95,7 @@ function send(res, status, body, headers = {}) {
 function corsHeaders(req) {
   const origin = req.headers.origin;
   if (!origin || !(ALLOWED_ORIGINS.includes('*') || ALLOWED_ORIGINS.includes(origin))) return {};
-  return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' };
+  return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Vary': 'Origin' };
 }
 
 function readBody(req, limit = MAX_BODY) {
@@ -144,6 +153,154 @@ async function loadEvents(sinceIso) {
   return rows;
 }
 
+// ---------- accounts: sign up / log in, saved stories ----------
+// Passwords are stored as scrypt hashes (never in plain text). A login token is "accountId.expiry.signature".
+// "Remember me" gives a 30-day token kept by the browser; otherwise a 1-day token that the browser
+// forgets when it is closed.
+const memoryAccounts = new Map(), memoryStories = new Map();
+const b64url = buffer => Buffer.from(buffer).toString('base64url');
+function makeToken(accountId, remember) {
+  const expires = Date.now() + (remember ? 30 : 1) * 86_400_000;
+  const body = accountId + '.' + expires.toString(36);
+  return body + '.' + b64url(crypto.createHmac('sha256', AUTH_SECRET).update(body).digest()).slice(0, 32);
+}
+function readToken(token) {
+  if (typeof token !== 'string' || token.length > 200) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const body = parts[0] + '.' + parts[1];
+  const good = b64url(crypto.createHmac('sha256', AUTH_SECRET).update(body).digest()).slice(0, 32);
+  if (parts[2].length !== good.length || !crypto.timingSafeEqual(Buffer.from(parts[2]), Buffer.from(good))) return null;
+  if (parseInt(parts[1], 36) < Date.now()) return null;
+  return parts[0];
+}
+const bearer = req => readToken((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+const scrypt = (password, salt) => new Promise((resolve, reject) => crypto.scrypt(password, salt, 32, { N: 16384, r: 8, p: 1 }, (error, key) => error ? reject(error) : resolve(key)));
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  return 'scrypt$' + salt.toString('base64') + '$' + (await scrypt(password, salt)).toString('base64');
+}
+async function checkPassword(password, stored) {
+  const [kind, salt, hash] = String(stored || '').split('$');
+  if (kind !== 'scrypt' || !salt || !hash) return false;
+  const key = await scrypt(password, Buffer.from(salt, 'base64'));
+  const want = Buffer.from(hash, 'base64');
+  return want.length === key.length && crypto.timingSafeEqual(want, key);
+}
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+const USERNAME_RE = /^[a-zA-Z0-9_.]{3,24}$/;
+const publicAccount = row => ({ id: row.id, username: row.username, email: row.email });
+
+async function supabase(method, table, query = '', body, extra = {}) {
+  const response = await fetch(SUPABASE_URL + '/rest/v1/' + table + (query ? '?' + query : ''), {
+    method, headers: supabaseHeaders(extra), body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15_000)
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    const error = new Error('Supabase ' + method + ' ' + table + ' failed (' + response.status + '): ' + text.slice(0, 300));
+    error.supabaseStatus = response.status; error.missingTable = /does not exist|PGRST205|schema cache/i.test(text);
+    throw error;
+  }
+  return text ? JSON.parse(text) : null;
+}
+async function findAccount(login) {
+  const key = String(login || '').trim().toLowerCase();
+  if (!key) return null;
+  const field = key.includes('@') ? 'email' : 'username_key';
+  if (!useDatabase) return [...memoryAccounts.values()].find(row => row[field] === key) || null;
+  const rows = await supabase('GET', ACCOUNTS_TABLE, 'select=*&limit=1&' + field + '=eq.' + encodeURIComponent(key));
+  return rows[0] || null;
+}
+async function getAccount(id) {
+  if (!useDatabase) return memoryAccounts.get(id) || null;
+  const rows = await supabase('GET', ACCOUNTS_TABLE, 'select=*&limit=1&id=eq.' + encodeURIComponent(id));
+  return rows[0] || null;
+}
+async function listAccounts() {
+  if (!useDatabase) return [...memoryAccounts.values()].map(row => ({ ...row, story_count: memoryStories.get(row.id)?.story_count ?? 0, stories_updated_at: memoryStories.get(row.id)?.updated_at || null }));
+  const [accounts, stories] = await Promise.all([
+    supabase('GET', ACCOUNTS_TABLE, 'select=id,username,email,created_at,last_login&order=created_at.asc&limit=5000'),
+    supabase('GET', STORIES_TABLE, 'select=account_id,story_count,updated_at&limit=5000')
+  ]);
+  const byId = new Map(stories.map(row => [row.account_id, row]));
+  return accounts.map(row => ({ ...row, story_count: byId.get(row.id)?.story_count ?? 0, stories_updated_at: byId.get(row.id)?.updated_at || null }));
+}
+function accountError(res, cors, error) {
+  console.error(error.message);
+  const message = error.missingTable
+    ? 'Accounts aren’t set up on the server yet: run the account SQL from the README in Supabase.'
+    : 'The account service had a problem. Try again in a moment.';
+  send(res, 503, { error: message }, cors);
+}
+async function readJson(req, res, cors, limit) {
+  try { return JSON.parse(await readBody(req, limit)); }
+  catch (error) { send(res, error.status || 400, { error: error.status ? error.message : 'Request must be JSON.' }, cors); return null; }
+}
+
+async function handleSignup(req, res, cors) {
+  if (authLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Wait a minute and try again.' }, cors);
+  const input = await readJson(req, res, cors, 8_000); if (!input) return;
+  const email = String(input.email || '').trim().toLowerCase();
+  const username = String(input.username || '').trim();
+  const password = String(input.password || '');
+  if (!EMAIL_RE.test(email) || email.length > 254) return send(res, 400, { error: 'Enter a valid email address.', field: 'email' }, cors);
+  if (!USERNAME_RE.test(username)) return send(res, 400, { error: 'Usernames are 3–24 letters, numbers, dots or underscores.', field: 'username' }, cors);
+  if (password.length < 8 || password.length > 200) return send(res, 400, { error: 'Passwords need at least 8 characters.', field: 'password' }, cors);
+  try {
+    if (await findAccount(email)) return send(res, 409, { error: 'That email already has an account. Log in instead.', field: 'email' }, cors);
+    if (await findAccount(username)) return send(res, 409, { error: 'That username is taken. Try another one.', field: 'username' }, cors);
+    const now = new Date().toISOString();
+    const row = { id: crypto.randomUUID(), email, username, username_key: username.toLowerCase(), password_hash: await hashPassword(password), created_at: now, last_login: now };
+    if (useDatabase) {
+      try { await supabase('POST', ACCOUNTS_TABLE, '', row, { Prefer: 'return=minimal' }); }
+      catch (error) { if (error.supabaseStatus === 409) return send(res, 409, { error: 'That email or username is already taken.' }, cors); throw error; }
+    } else memoryAccounts.set(row.id, row);
+    send(res, 200, { token: makeToken(row.id, Boolean(input.remember)), remember: Boolean(input.remember), account: publicAccount(row), isNew: true }, cors);
+  } catch (error) { accountError(res, cors, error); }
+}
+async function handleLogin(req, res, cors) {
+  if (authLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Wait a minute and try again.' }, cors);
+  const input = await readJson(req, res, cors, 8_000); if (!input) return;
+  try {
+    const row = await findAccount(input.login);
+    const ok = row ? await checkPassword(String(input.password || ''), row.password_hash) : (await hashPassword('timing-padding'), false);
+    if (!ok) return send(res, 401, { error: 'That email/username and password don’t match.' }, cors);
+    const now = new Date().toISOString();
+    if (useDatabase) supabase('PATCH', ACCOUNTS_TABLE, 'id=eq.' + row.id, { last_login: now }, { Prefer: 'return=minimal' }).catch(error => console.error(error.message));
+    else row.last_login = now;
+    send(res, 200, { token: makeToken(row.id, Boolean(input.remember)), remember: Boolean(input.remember), account: publicAccount(row) }, cors);
+  } catch (error) { accountError(res, cors, error); }
+}
+async function handleMe(req, res, cors) {
+  const id = bearer(req);
+  if (!id) return send(res, 401, { error: 'Please log in again.' }, cors);
+  try {
+    const row = await getAccount(id);
+    if (!row) return send(res, 401, { error: 'Please log in again.' }, cors);
+    send(res, 200, { account: publicAccount(row) }, cors);
+  } catch (error) { accountError(res, cors, error); }
+}
+async function handleStories(req, res, cors) {
+  const id = bearer(req);
+  if (!id) return send(res, 401, { error: 'Please log in again.' }, cors);
+  if (storyLimited(id)) return send(res, 429, { error: 'Saving too often. It will retry.' }, cors);
+  try {
+    if (req.method === 'GET') {
+      const row = useDatabase
+        ? (await supabase('GET', STORIES_TABLE, 'select=data,updated_at&limit=1&account_id=eq.' + encodeURIComponent(id)))[0]
+        : memoryStories.get(id);
+      return send(res, 200, { data: row?.data ?? null, updatedAt: row?.updated_at || null }, { ...cors, 'Cache-Control': 'no-store' });
+    }
+    const input = await readJson(req, res, cors, MAX_STORIES); if (!input) return;
+    const data = input.data;
+    if (!data || typeof data !== 'object' || !Array.isArray(data.projects)) return send(res, 400, { error: 'Nothing to save.' }, cors);
+    const row = { account_id: id, data, story_count: data.projects.filter(entry => !entry?.sampleKey).length, updated_at: new Date().toISOString() };
+    if (useDatabase) await supabase('POST', STORIES_TABLE, 'on_conflict=account_id', row, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+    else memoryStories.set(id, row);
+    send(res, 200, { updatedAt: row.updated_at }, cors);
+  } catch (error) { accountError(res, cors, error); }
+}
+
 // ---------- POST /api/track: anonymous usage events from the app ----------
 const EVENT_TYPES = new Set(['view', 'click']);
 async function handleTrack(req, res, cors) {
@@ -151,6 +308,7 @@ async function handleTrack(req, res, cors) {
   let input;
   try { input = JSON.parse(await readBody(req, 64_000)); } catch { return send(res, 400, { error: 'Bad request.' }, cors); }
   const visitor = clip(input?.visitor, 40), session = clip(input?.session, 40), edition = input?.edition === 'phone' ? 'phone' : 'desktop';
+  const account = readToken(input?.auth);
   const now = Date.now();
   const rows = (Array.isArray(input?.events) ? input.events : []).slice(0, 50)
     .filter(event => EVENT_TYPES.has(event?.type))
@@ -159,7 +317,7 @@ async function handleTrack(req, res, cors) {
       visitor, session, edition, type: event.type,
       page: clip(event.page, 30), action: clip(event.action, 40), label: clip(event.label, 60),
       x: fraction(event.x), y: fraction(event.y), vw: whole(event.vw), vh: whole(event.vh),
-      meta: event.docMode ? { doc: true } : null
+      meta: event.docMode || account ? { ...(event.docMode ? { doc: true } : {}), ...(account ? { account } : {}) } : null
     }));
   await storeEvents(rows);
   send(res, 204, '', cors);
@@ -243,7 +401,7 @@ async function askOpenAI(system, prompt) {
 }
 
 // ---------- POST /api/ai  { system, prompt, kind?, visitor?, session? }  ->  { text } ----------
-const AI_KINDS = new Set(['scan', 'suggest', 'characters', 'test']);
+const AI_KINDS = new Set(['scan', 'suggest', 'characters', 'import', 'test']);
 async function handleAI(req, res, cors) {
   if (!API_KEY) return send(res, 503, { error: 'The server has no ' + KEY_NAME + ' set.' }, cors);
   if (aiLimited(clientIp(req))) return send(res, 429, { error: 'Too many AI requests. Wait a minute and try again.' }, cors);
@@ -259,7 +417,7 @@ async function handleAI(req, res, cors) {
   const logAI = (ok, status) => storeEvents([{
     ts: new Date().toISOString(), visitor: clip(input.visitor, 40), session: clip(input.session, 40), edition: null,
     type: 'ai', page: null, action: AI_KINDS.has(input.kind) ? input.kind : 'other', label: ok ? 'ok' : 'error',
-    x: null, y: null, vw: null, vh: null, meta: { ms: Date.now() - started, status, chars: prompt.length, provider: PROVIDER, model: MODEL }
+    x: null, y: null, vw: null, vh: null, meta: { ms: Date.now() - started, status, chars: prompt.length, provider: PROVIDER, model: MODEL, ...(readToken(input.auth) ? { account: readToken(input.auth) } : {}) }
   }]);
   try {
     const text = await (PROVIDER === 'openai' ? askOpenAI(system, prompt) : askGemini(system, prompt));
@@ -288,7 +446,7 @@ function requireAdmin(req, res) {
   }
   if (adminAllowed(req)) return true;
   if (req.headers.authorization && loginLimited(clientIp(req))) { send(res, 429, 'Too many attempts. Wait a minute.'); return false; }
-  send(res, 401, 'Admin password required.', { 'WWW-Authenticate': 'Basic realm="UnStuck admin", charset="UTF-8"', 'Cache-Control': 'no-store' });
+  send(res, 401, 'Admin password required.', { 'WWW-Authenticate': 'Basic realm="Inktrigue admin", charset="UTF-8"', 'Cache-Control': 'no-store' });
   return false;
 }
 
@@ -351,7 +509,7 @@ function summarise(events, days) {
     topClicks: [...clicks.values()].sort((a, b) => b.count - a.count).slice(0, 25),
     ai: [...ai.values()].map(entry => ({ kind: entry.kind, count: entry.count, failures: entry.failures, avgSeconds: Math.round(entry.totalMs / entry.count / 100) / 10 })).sort((a, b) => b.count - a.count),
     clickPoints: points,
-    recent: events.slice(-40).reverse().map(({ ts, type, page, action, label, edition }) => ({ ts, type, page, action, label, edition }))
+    recent: events.slice(-40).reverse().map(({ ts, type, page, action, label, edition, meta }) => ({ ts, type, page, action, label, edition, account: meta?.account || null }))
   };
 }
 function sinceFor(days) { return days ? new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10) + 'T00:00:00.000Z' : ''; }
@@ -363,15 +521,56 @@ async function handleAdmin(req, res, pathname, searchParams) {
     return send(res, 200, body, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
   }
   const days = [0, 1, 7, 30, 90].includes(Number(searchParams.get('days'))) ? Number(searchParams.get('days')) : 7;
-  let events;
+  const filter = clip(searchParams.get('account') || '', 60) || '';
+  let events, accounts = [], accountsNote = null;
   try { events = await loadEvents(sinceFor(days)); }
   catch (error) { console.error(error.message); return send(res, 502, { error: 'Could not read stats from Supabase. Check SUPABASE_URL, SUPABASE_SECRET_KEY and that the table exists.' }); }
-  if (pathname === '/api/admin/stats') return send(res, 200, summarise(events, days), { 'Cache-Control': 'no-store' });
+  try { accounts = await listAccounts(); }
+  catch (error) { console.error(error.message); accountsNote = error.missingTable ? 'Account tables not found: run the account SQL from the README in Supabase.' : 'Could not read accounts from Supabase.'; }
+  const accountOf = event => event.meta?.account || null;
+  const names = new Map(accounts.map(row => [row.id, row]));
+  const matches = event => !filter || (filter === 'guests' ? !accountOf(event) : accountOf(event) === filter);
+  if (pathname === '/api/admin/stats') {
+    // One row per account: what each signed-in person did in the chosen period.
+    const usage = new Map();
+    for (const event of events) {
+      const id = accountOf(event); if (!id) continue;
+      const entry = usage.get(id) || { sessions: new Set(), pageViews: 0, clicks: 0, ai: 0, first: event.ts, last: event.ts, pages: new Map(), editions: new Set() };
+      if (event.session) entry.sessions.add(event.session);
+      if (event.edition) entry.editions.add(event.edition);
+      if (event.type === 'view') { entry.pageViews++; entry.pages.set(event.page, (entry.pages.get(event.page) || 0) + 1); }
+      else if (event.type === 'click') entry.clicks++;
+      else if (event.type === 'ai') entry.ai++;
+      if (event.ts < entry.first) entry.first = event.ts;
+      if (event.ts > entry.last) entry.last = event.ts;
+      usage.set(id, entry);
+    }
+    const ids = new Set([...names.keys(), ...usage.keys()]);
+    const accountRows = [...ids].map(id => {
+      const row = names.get(id) || {}, entry = usage.get(id);
+      return {
+        id, username: row.username || '(deleted account)', email: row.email || '', createdAt: row.created_at || null, lastLogin: row.last_login || null,
+        stories: row.story_count ?? 0, storiesSavedAt: row.stories_updated_at || null,
+        sessions: entry?.sessions.size || 0, pageViews: entry?.pageViews || 0, clicks: entry?.clicks || 0, ai: entry?.ai || 0,
+        lastSeen: entry?.last || null, editions: entry ? [...entry.editions] : [],
+        topPage: entry ? [...entry.pages.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null : null
+      };
+    }).sort((a, b) => (b.lastSeen || b.createdAt || '').localeCompare(a.lastSeen || a.createdAt || ''));
+    const summary = summarise(events.filter(matches), days);
+    summary.accounts = accountRows;
+    summary.accountsNote = accountsNote;
+    summary.filter = filter ? { id: filter, username: filter === 'guests' ? 'Guests (not signed in)' : names.get(filter)?.username || '(deleted account)' } : null;
+    summary.guestEvents = events.filter(event => !accountOf(event)).length;
+    summary.recent = summary.recent.map(entry => ({ ...entry, user: entry.account ? names.get(entry.account)?.username || '(deleted account)' : null }));
+    return send(res, 200, summary, { 'Cache-Control': 'no-store' });
+  }
   if (pathname === '/api/admin/export.csv') {
-    const columns = ['ts', 'type', 'page', 'action', 'label', 'edition', 'x', 'y', 'vw', 'vh', 'visitor', 'session'];
+    const columns = ['ts', 'type', 'page', 'action', 'label', 'edition', 'x', 'y', 'vw', 'vh', 'visitor', 'session', 'account', 'username'];
     const cell = value => { const text = value === null || value === undefined ? '' : String(value); return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text; };
-    const csv = [columns.join(','), ...events.map(event => columns.map(column => cell(event[column])).join(','))].join('\n');
-    return send(res, 200, csv, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="unstuck-events.csv"', 'Cache-Control': 'no-store' });
+    const rows = events.filter(matches).map(event => ({ ...event, account: accountOf(event) || '', username: accountOf(event) ? names.get(accountOf(event))?.username || '' : '' }));
+    const csv = [columns.join(','), ...rows.map(event => columns.map(column => cell(event[column])).join(','))].join('\n');
+    const fileName = 'inktrigue-events' + (filter ? '-' + (filter === 'guests' ? 'guests' : (names.get(filter)?.username || 'account')) : '') + '.csv';
+    return send(res, 200, csv, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + fileName.replace(/[^\w.-]/g, '_') + '"', 'Cache-Control': 'no-store' });
   }
   send(res, 404, { error: 'Not found.' });
 }
@@ -382,7 +581,7 @@ const server = http.createServer(async (req, res) => {
   const cors = corsHeaders(req);
   try {
     if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) return send(res, 204, '', cors);
-    if (pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, ai: Boolean(API_KEY), provider: PROVIDER, model: MODEL, tracking: true }, cors);
+    if (pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, ai: Boolean(API_KEY), provider: PROVIDER, model: MODEL, tracking: true, accounts: true }, cors);
     if (pathname === '/api/ai') {
       if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' }, cors);
       return await handleAI(req, res, cors);
@@ -390,6 +589,15 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/track') {
       if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' }, cors);
       return await handleTrack(req, res, cors);
+    }
+    if (pathname === '/api/auth/signup' || pathname === '/api/auth/login') {
+      if (req.method !== 'POST') return send(res, 405, { error: 'Use POST.' }, cors);
+      return await (pathname.endsWith('signup') ? handleSignup : handleLogin)(req, res, cors);
+    }
+    if (pathname === '/api/auth/me') return await handleMe(req, res, cors);
+    if (pathname === '/api/stories') {
+      if (req.method !== 'GET' && req.method !== 'PUT') return send(res, 405, { error: 'Use GET or PUT.' }, cors);
+      return await handleStories(req, res, cors);
     }
     if (pathname === '/admin' || pathname === '/admin/' || pathname.startsWith('/api/admin/')) {
       if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' });
@@ -408,9 +616,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log('UnStuck is running at http://localhost:' + PORT);
+  console.log('Inktrigue is running at http://localhost:' + PORT);
   console.log(API_KEY ? 'AI is on (' + PROVIDER_NAME + ', model ' + MODEL + '). Key loaded: ' + API_KEY.slice(0, 4) + '…' + API_KEY.slice(-4) + ' (' + API_KEY.length + ' characters).'
     : 'AI is off: add ' + KEY_NAME + ' to .env (locally) or to Render’s environment variables' + (env('AI_PROVIDER') ? '' : ', or set AI_PROVIDER') + '.');
   console.log(ADMIN_PASSWORD ? 'Admin page: /admin' : 'Admin page is off: set ADMIN_PASSWORD.');
+  console.log(useDatabase ? 'Accounts and stories are saved to Supabase (tables ' + ACCOUNTS_TABLE + ', ' + STORIES_TABLE + ').' : 'Accounts and stories are kept in memory only (test mode): they reset when the server restarts.');
   console.log(useDatabase ? 'Stats are saved to Supabase (table ' + SUPABASE_TABLE + ').' : 'Stats are kept in memory only and reset when the server restarts. Set SUPABASE_URL and SUPABASE_SECRET_KEY to keep them.');
 });

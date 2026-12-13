@@ -1,8 +1,8 @@
 {
-  "name": "unstuck",
+  "name": "inktrigue",
   "version": "1.0.0",
   "private": true,
-  "description": "UnStuck story workshop: website plus a small backend that keeps the Gemini API key secret.",
+  "description": "Inktrigue story workshop: website plus a small backend that keeps the Gemini API key secret.",
   "type": "module",
   "main": "server.js",
   "scripts": {
