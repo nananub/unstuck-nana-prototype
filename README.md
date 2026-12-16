@@ -199,11 +199,18 @@ Without Supabase, accounts work in test mode but are kept in the server’s memo
 
 ### Per-account stats on the admin page
 
-Every page view, click and AI request made while logged in is linked to that account (stored in the event’s `meta.account`, so the old events table needs no change). On `/admin`:
+Every page view, click and AI request made while logged in is linked to that account (stored in the event’s `meta.account`, so the old events table needs no change).
 
-- The **Accounts** table lists every account: when they joined, when they were last seen, how many stories they saved, their visits, page views, clicks, AI use, most-used page and device.
-- Click a row, or pick someone in **Showing**, to switch the whole page to that person: totals, daily chart, pages, AI, most-clicked buttons, **click map** and recent activity. **Guests (not signed in)** shows everyone who wasn’t logged in.
-- **Export CSV** exports only the person you’re viewing, with `account` and `username` columns.
+- **The admin page always shows everyone.** Totals, chart, pages, AI, most-clicked buttons, the **click map** and recent activity cover every visitor, logged in or not. Reloading always brings you back to this overview.
+- The **Accounts** table lists every account: joined, last seen, stories, visits, page views, clicks, AI use, most-used page and device.
+- **Click a person** (or their name in Recent activity) to open **their own panel**, on top of the overview, which doesn’t change:
+  - their visits, page views, clicks, AI requests and number of stories;
+  - their **stories**: title, created date and counts (beats, characters, places, conflicts, words, world rules, portraits). The story text itself stays private;
+  - **their own click map** (purple dots), with page and device pickers;
+  - their pages, AI use, most-clicked buttons and recent activity;
+  - **Export their CSV**.
+- The period buttons at the top (Today / 7 days / 30 days / All time) apply to both the overview and the panel.
+- The page shown behind the click-map dots is a clean preview: logged out, with the sample story. That means it never shows your own account’s stories, even if you’re logged in to the site in the same browser.
 
 ## How the AI works
 
@@ -217,6 +224,7 @@ The AI has no memory of its own, so the whole story is sent with every request. 
 
 - `POST /api/auth/signup`, `POST /api/auth/login`: create an account / log in; returns a login token.
 - `GET /api/auth/me`: who the token belongs to.
+- `GET /api/admin/user?account=<id>&days=7` (admin login): one person's stats, click map points and stories list (titles and counts only).
 - `GET /api/stories`, `PUT /api/stories`: load / save the logged-in person’s stories (needs `Authorization: Bearer <token>`).
 - `GET /api/health` returns `{ ok, ai, provider, model, tracking, accounts }`. `ai` is true when a key is set.
 - `POST /api/ai` with `{ system, prompt }` returns `{ text }`. It is rate-limited per visitor and accepts requests up to about 1.5 MB.
@@ -228,6 +236,6 @@ Only the three app HTML files are public. `admin.html` is only served after logg
 ## Other features
 
 - **Undo / redo:** Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y (⌘ on Mac), or the ↶ ↷ buttons. Press **?** for all shortcuts.
-- **Board:** zoom from 2% to 3200% and pan without limit. Click a node (or drag a box / press Ctrl+A to select several, Shift or Ctrl-click to add or remove one) and drag a corner handle to make it bigger or smaller; a group scales together. Double-click a handle to go back to 100%. **Fit** (or Shift+1) zooms to show every node.
+- **Board:** zoom from 20% to 250% and pan without limit. The **+ / −** buttons (or the **+ / −** keys, **0** for 100%) step through set sizes (25%, 33%, 50%, 67%, 75%, 90%, 100%, 110%, 125%, 150%, 175%, 200%, 250%); pinch and Ctrl+scroll zoom smoothly. **Fit** zooms out to show every node but never enlarges past 100%. Click a node (or drag a box / press Ctrl+A to select several, Shift or Ctrl-click to add or remove one) and drag a corner handle to make it bigger or smaller; a group scales together. Double-click a handle to go back to 100%. **Fit** is also Shift+1.
 - **Dark mode:** the moon/sun button in the top bar switches between light and dark. The choice is saved in the browser (`unstuck-theme`) and shared by the phone and desktop views. The colours are CSS variables at the end of the `<style>` block in `writer-desktop.html` (`html[data-theme=dark]`). Remember to copy changes to `writer-phone.html` too.
 - **Phone and desktop views:** `index.html` opens the phone view only on phones. Use the link in the top bar to switch, or add `?view=desktop` or `?view=phone` to the address. `writer-phone.html` is the same file as `writer-desktop.html` except for `data-edition` on line 2.

@@ -118,13 +118,6 @@ html[data-theme=dark] .chart circle[fill="#fff"]{fill:#151515}
 html[data-theme=dark] .map-stage iframe{background:#0a0a0a}
 html[data-theme=dark] .hello svg .face,html[data-theme=dark] .hello svg{color:#1d2433}
 /* ----- accounts ----- */
-.who{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;margin-bottom:18px}
-.who-pick{display:flex;align-items:center;gap:10px}
-.who-pick select{min-width:240px;font-weight:700}
-.who-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
-.who-info .face{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yellow);color:#3b2a00;font:800 16px var(--display);border:1.5px solid #3b2a00}
-.who-info strong{color:var(--ink);font:800 17px var(--display)}
-.who.filtered{border-color:var(--yellow-d);box-shadow:0 3px 0 var(--yellow-d)}
 .table-wrap{overflow-x:auto}
 #accounts table{min-width:860px}
 #accounts tbody tr{cursor:pointer}
@@ -137,7 +130,42 @@ html[data-theme=dark] .hello svg .face,html[data-theme=dark] .hello svg{color:#1
 .feed li{grid-template-columns:72px 62px 1fr auto}
 html[data-theme=dark] .tag.user{background:#2a2208;color:#ffd24d}
 html[data-theme=dark] .user-cell .face{background:#2c2350;color:#c9b8ff}
-html[data-theme=dark] .who-info .face{border-color:#b8921f}
+/* ----- one person's panel ----- */
+.accounts-info{margin:-6px 0 12px;font-size:14px}
+#accounts td.open-cell{color:var(--muted);font-weight:700;white-space:nowrap;text-align:right}
+#accounts tbody tr:hover td.open-cell{color:var(--ink)}
+.user-panel{width:min(1180px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:2px solid var(--ink);border-radius:22px;background:var(--bg,#fffdf6);color:var(--ink);box-shadow:0 10px 0 var(--ink)}
+.user-panel::backdrop{background:rgba(20,20,30,.45)}
+.user-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--yellow);border-bottom:2px solid var(--ink)}
+.user-bar strong{font:800 18px var(--display);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1d2433}
+.user-bar .mono{color:#3b2a00}
+.user-body{padding:18px;display:grid;gap:18px}
+.user-body .card{margin:0}
+.user-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.user-head .face{width:52px;height:52px;font-size:24px;display:inline-grid;place-items:center;border-radius:50%;background:var(--yellow);color:#3b2a00;font-weight:800;font-family:var(--display);border:2px solid #3b2a00}
+.user-head h2{margin:0;font:800 26px var(--display)}
+.user-facts{display:flex;gap:22px;margin:0 0 0 auto;flex-wrap:wrap}
+.user-facts dt{font-size:12px;color:var(--muted);font-weight:700}
+.user-facts dd{margin:2px 0 0;font-weight:700}
+.user-period{margin:-6px 0 0;font-size:14px}
+.kpis.small{grid-template-columns:repeat(5,1fr);margin:0}
+.stories{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stories li{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px}
+.stories li.sample{opacity:.75;border-style:dashed}
+.stories li > div:first-child{display:grid;gap:2px}
+.stories strong{font-size:16px}
+.story-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.story-stats b{color:var(--ink)}
+.stories .tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#ece6ff;color:#4b2fb0;font-weight:700}
+.stories .tag.ok{background:#dff7ec;color:#16734f}
+.note{font-size:14px;margin:10px 0 0}
+button.tag.user{border:0;cursor:pointer;font:inherit;font-size:12px}
+@media(max-width:900px){.kpis.small{grid-template-columns:repeat(2,1fr)}.user-facts{margin-left:0}}
+html[data-theme=dark] .user-panel{background:#0f0f0f;border-color:#3a3a3a;box-shadow:0 10px 0 #000}
+html[data-theme=dark] .user-bar{border-color:#3a3a3a}
+html[data-theme=dark] .stories li{border-color:#2f2f2f}
+html[data-theme=dark] .stories .tag{background:#2c2350;color:#c9b8ff}
+html[data-theme=dark] .stories .tag.ok{background:#12352a;color:#7fe0b6}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-2{grid-template-columns:1fr}}
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}header.top{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -161,15 +189,11 @@ html[data-theme=dark] .who-info .face{border-color:#b8921f}
 <main>
   <section class="hello"><svg viewBox="-48 -56 96 104" aria-hidden="true"><g class="bob"><g stroke="#1d2433" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-26 -22C-26 -46 -4 -52 6 -44C18 -52 32 -38 26 -22Z" fill="#ffd84d"/><path d="M-30 6L-46 -14M30 6L46 -14M-12 29l-4 11M12 29l4 11" fill="none"/><ellipse rx="32" ry="30" fill="#fffdf6"/><circle cx="-10" cy="-3" r="3" fill="#1d2433"/><circle cx="10" cy="-3" r="3" fill="#1d2433"/><path d="M-6 9q6 6 12 0" fill="none"/></g><circle cx="-21" cy="7" r="4.5" fill="#ffb5c9"/><circle cx="21" cy="7" r="4.5" fill="#ffb5c9"/></g></svg><div><h1>How Inktrigue is doing</h1><p>Visitors, AI use and where people click.</p></div></section>
   <div id="banners"></div>
-  <section class="who card" aria-label="Whose activity">
-    <label class="who-pick"><span class="mono">Showing</span>
-      <select id="who" aria-label="Whose activity to show"><option value="">Everyone</option><option value="guests">Guests (not signed in)</option></select></label>
-    <div class="who-info" id="whoInfo"></div>
-  </section>
   <section class="kpis" aria-label="Totals" id="kpis"></section>
 
   <section class="card" aria-labelledby="accounts-title">
-    <div class="card-head"><h2 id="accounts-title">Accounts</h2><small class="muted">Each signed-in person, in the chosen period. Click a row to see only their activity and click map.</small></div>
+    <div class="card-head"><h2 id="accounts-title">Accounts</h2><small class="muted">Click a person to open their own panel: their click map, stories and activity. The rest of this page always shows everyone.</small></div>
+    <p class="muted accounts-info" id="accountsInfo"></p>
     <div id="accounts" class="table-wrap"></div>
   </section>
 
@@ -190,19 +214,8 @@ html[data-theme=dark] .who-info .face{border-color:#b8921f}
   </section>
 
   <section class="card" aria-labelledby="map-title">
-    <div class="card-head"><h2 id="map-title">Click map</h2><small class="muted">Each dot is one click. Darker areas got more clicks.</small></div>
-    <div class="map-controls">
-      <span class="mono">Page</span>
-      <select id="mapPage" aria-label="Page">
-        <option value="projects">Landing page</option><option value="map">Story Map</option><option value="worldbuilding">Worldbuilding</option>
-        <option value="organize">Organize</option><option value="finalize">Finalize</option>
-      </select>
-      <span class="mono" style="margin-left:8px">Device</span>
-      <button type="button" data-edition="desktop" aria-pressed="true">Desktop</button>
-      <button type="button" data-edition="phone" aria-pressed="false">Phone</button>
-    </div>
-    <div class="map-stage" id="mapStage"><iframe id="mapFrame" title="Page preview" tabindex="-1" aria-hidden="true"></iframe><canvas id="mapCanvas"></canvas></div>
-    <p class="map-note muted" id="mapNote"></p>
+    <div class="card-head"><h2 id="map-title">Click map · everyone</h2><small class="muted">Every visitor’s clicks, signed in or not. Each dot is one click; darker areas got more clicks.</small></div>
+    <div id="mainMap"></div>
   </section>
 
   <section class="card" aria-labelledby="feed-title">
@@ -211,36 +224,20 @@ html[data-theme=dark] .who-info .face{border-color:#b8921f}
   </section>
   <footer id="footer"></footer>
 </main>
+<dialog class="user-panel" id="userPanel" aria-labelledby="userTitle">
+  <div class="user-bar"><span class="mono">Account</span><strong id="userTitle"></strong><button type="button" id="userClose">Close ✕</button></div>
+  <div class="user-body" id="userBody"></div>
+</dialog>
 <script>
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAGE_NAMES = {projects:'Landing page',map:'Story Map',worldbuilding:'Worldbuilding',organize:'Organize',finalize:'Finalize'};
 const AI_NAMES = {scan:'Plot-hole scan',suggest:'Suggestions',characters:'Find characters',import:'Document import',test:'Connection test',other:'Other'};
 const PREVIEW = {desktop:{w:1440,h:900,file:'writer-desktop.html'},phone:{w:390,h:844,file:'writer-phone.html'}};
-let who = new URLSearchParams(location.hash.slice(1)).get('account') || '';
-let days = Number(localStorage.getItem('unstuck-admin-days') ?? 7), stats = null, mapEdition = 'desktop', frameHeight = 900;
+let days = Number(localStorage.getItem('unstuck-admin-days') ?? 7), stats = null, user = null, userId = '';
 
 function number(value) { return Number(value || 0).toLocaleString(); }
 function bar(value, max, green) { const pct = max ? Math.max(2, Math.round(value / max * 100)) : 0; return '<div class="bar'+(green ? ' green' : '')+'"><span style="width:'+pct+'%"></span></div>'; }
-
-async function load() {
-  document.querySelectorAll('[data-days]').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.days) === days)));
-  const query = 'days=' + days + (who ? '&account=' + encodeURIComponent(who) : '');
-  $('#export').href = '/api/admin/export.csv?' + query;
-  try {
-    const response = await fetch('/api/admin/stats?' + query, {cache:'no-store'});
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Could not load stats.');
-    stats = data;
-    $('#banners').innerHTML = stats.storage === 'memory'
-      ? '<p class="banner">Stats and accounts are only kept in the server’s memory, so they reset whenever the server restarts or Render puts it to sleep. Connect Supabase (see README) to keep them.</p>' : '';
-    if (stats.accountsNote) $('#banners').innerHTML += '<p class="banner error">'+escape(stats.accountsNote)+'</p>';
-    renderAll();
-  } catch (error) {
-    $('#banners').innerHTML = '<p class="banner error">'+escape(error.message)+'</p>';
-  }
-}
-
 const ago = iso => {
   if (!iso) return '—';
   const minutes = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -250,68 +247,74 @@ const ago = iso => {
   if (minutes < 43200) return Math.round(minutes / 1440) + ' d ago';
   return new Date(iso).toLocaleDateString();
 };
+const dateOf = iso => iso ? new Date(iso).toLocaleDateString() : '—';
 const face = name => '<span class="face" aria-hidden="true">'+escape((name || '?').slice(0,1).toUpperCase())+'</span>';
-function setWho(value) {
-  who = value || '';
-  history.replaceState(null, '', who ? '#account=' + encodeURIComponent(who) : location.pathname);
-  load();
+const periodName = () => ({1:'today',7:'the last 7 days',30:'the last 30 days',0:'all time'})[days] || 'this period';
+
+// ---------- the overview: always everyone ----------
+async function load() {
+  document.querySelectorAll('[data-days]').forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.days) === days)));
+  $('#export').href = '/api/admin/export.csv?days=' + days;
+  try {
+    const response = await fetch('/api/admin/stats?days=' + days, {cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load stats.');
+    stats = data;
+    $('#banners').innerHTML = stats.storage === 'memory'
+      ? '<p class="banner">Stats and accounts are only kept in the server’s memory, so they reset whenever the server restarts or Render puts it to sleep. Connect Supabase (see README) to keep them.</p>' : '';
+    if (stats.accountsNote) $('#banners').innerHTML += '<p class="banner error">'+escape(stats.accountsNote)+'</p>';
+    renderAll();
+    if (userId && $('#userPanel').open) loadUser(userId);
+  } catch (error) {
+    $('#banners').innerHTML = '<p class="banner error">'+escape(error.message)+'</p>';
+  }
 }
-function renderAccounts() {
-  const list = stats.accounts || [];
-  const select = $('#who');
-  select.innerHTML = '<option value="">Everyone</option><option value="guests">Guests (not signed in)</option>' +
-    (list.length ? '<optgroup label="Accounts ('+list.length+')">' + list.map(a => '<option value="'+escape(a.id)+'">'+escape(a.username)+' · '+escape(a.email)+'</option>').join('') + '</optgroup>' : '');
-  select.value = who;
-  if (select.value !== who) { const missing = document.createElement('option'); missing.value = who; missing.textContent = stats.filter?.username || who; select.append(missing); select.value = who; }
-  const chosen = list.find(a => a.id === who);
-  $('.who').classList.toggle('filtered', Boolean(who));
-  $('#whoInfo').innerHTML = chosen
-    ? face(chosen.username) + '<span><strong>'+escape(chosen.username)+'</strong> · '+escape(chosen.email)+'</span><span>Joined '+escape(chosen.createdAt ? new Date(chosen.createdAt).toLocaleDateString() : '—')+'</span><span>Last login '+escape(ago(chosen.lastLogin))+'</span><span>'+number(chosen.stories)+' stor'+(chosen.stories === 1 ? 'y' : 'ies')+' saved</span><button type="button" data-who="">Show everyone</button>'
-    : who === 'guests' ? '<span>Visitors who weren’t signed in. '+number(stats.guestEvents)+' events.</span><button type="button" data-who="">Show everyone</button>'
-    : '<span>'+number(list.length)+' account'+(list.length === 1 ? '' : 's')+' · '+number(list.filter(a => a.lastSeen).length)+' active in this period</span>';
-  $('#accounts').innerHTML = list.length ? '<table><thead><tr><th>Account</th><th>Joined</th><th>Last seen</th><th>Stories</th><th>Visits</th><th>Page views</th><th>Clicks</th><th>AI</th><th>Most used page</th><th>Device</th></tr></thead><tbody>' +
-    list.map(a => '<tr data-who="'+escape(a.id)+'" tabindex="0" aria-selected="'+(a.id === who)+'"><td><div class="user-cell">'+face(a.username)+'<span>'+escape(a.username)+'<small>'+escape(a.email)+'</small></span></div></td>' +
-      '<td>'+escape(a.createdAt ? new Date(a.createdAt).toLocaleDateString() : '—')+'</td><td>'+escape(ago(a.lastSeen))+'</td><td class="num">'+number(a.stories)+'</td>' +
-      '<td class="num">'+number(a.sessions)+'</td><td class="num">'+number(a.pageViews)+'</td><td class="num">'+number(a.clicks)+'</td><td class="num">'+number(a.ai)+'</td>' +
-      '<td>'+escape(PAGE_NAMES[a.topPage] || a.topPage || '—')+'</td><td>'+escape(a.editions.map(e => e === 'phone' ? 'Phone' : 'Desktop').join(', ') || '—')+'</td></tr>').join('') + '</tbody></table>'
-    : '<p class="empty">No accounts yet. They appear here when people sign up on the site.</p>';
-}
-document.addEventListener('click', event => { const row = event.target.closest('[data-who]'); if (row) setWho(row.dataset.who === who ? '' : row.dataset.who); });
-document.addEventListener('keydown', event => { const row = event.target.closest?.('tr[data-who]'); if (row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setWho(row.dataset.who === who ? '' : row.dataset.who); } });
-$('#who').addEventListener('change', event => setWho(event.target.value));
+const kpi = (label, value, note) => '<div class="card kpi"><span class="mono">'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>';
+const pagesTable = rows => { const max = Math.max(1, ...rows.map(row => row.views)); return rows.length ? '<table><thead><tr><th>Page</th><th>Visitors</th><th>Views</th><th style="width:35%"></th></tr></thead><tbody>' +
+  rows.map(row => '<tr><td>'+escape(PAGE_NAMES[row.page] || row.page)+'</td><td class="num">'+number(row.visitors)+'</td><td class="num">'+number(row.views)+'</td><td>'+bar(row.views, max, true)+'</td></tr>').join('') + '</tbody></table>'
+  : '<p class="empty">No page views in this period yet.</p>'; };
+const aiTable = rows => rows.length ? '<table><thead><tr><th>Feature</th><th>Uses</th><th>Failed</th><th>Avg time</th></tr></thead><tbody>' +
+  rows.map(row => '<tr><td>'+escape(AI_NAMES[row.kind] || row.kind)+'</td><td class="num">'+number(row.count)+'</td><td class="num">'+number(row.failures)+'</td><td class="num">'+row.avgSeconds+' s</td></tr>').join('') + '</tbody></table>'
+  : '<p class="empty">No AI use in this period yet.</p>';
+const clicksTable = rows => { const max = Math.max(1, ...rows.map(row => row.count)); return rows.length ? '<table><thead><tr><th>Button</th><th>Page</th><th>Clicks</th><th style="width:30%"></th></tr></thead><tbody>' +
+  rows.map(row => '<tr><td>'+escape(row.label || row.action || '—')+'</td><td>'+escape(PAGE_NAMES[row.page] || row.page || '—')+'</td><td class="num">'+number(row.count)+'</td><td>'+bar(row.count, max)+'</td></tr>').join('') + '</tbody></table>'
+  : '<p class="empty">No clicks recorded in this period yet.</p>'; };
+const feedList = (rows, showUser) => rows.length ? rows.map(event => {
+  const time = new Date(event.ts).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const what = event.type === 'view' ? 'Opened ' + (PAGE_NAMES[event.page] || event.page)
+    : event.type === 'ai' ? (AI_NAMES[event.action] || event.action) + (event.label === 'ok' ? '' : ' (failed)')
+    : 'Clicked “' + (event.label || event.action) + '” on ' + (PAGE_NAMES[event.page] || event.page);
+  return '<li><span class="muted">'+escape(time)+'</span><span class="tag '+escape(event.type)+'">'+escape(event.type)+'</span><span>'+escape(what)+(event.edition === 'phone' ? ' <small class="muted">· phone</small>' : '')+'</span>'+
+    (showUser ? (event.user ? '<button type="button" class="tag user" data-user="'+escape(event.account)+'">'+escape(event.user)+'</button>' : '<small class="muted">guest</small>') : '')+'</li>';
+}).join('') : '<li class="empty">Nothing yet.</li>';
 
 function renderAll() {
-  renderAccounts();
   const t = stats.totals;
-  const kpi = (label, value, note) => '<div class="card kpi"><span class="mono">'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>';
   $('#kpis').innerHTML =
-    kpi(who && who !== 'guests' ? 'Browsers' : 'Visitors', number(t.visitors), who && who !== 'guests' ? 'devices they used' : 'different browsers') +
+    kpi('Visitors', number(t.visitors), 'different browsers') +
     kpi('Sessions', number(t.sessions), 'separate visits') +
     kpi('Page views', number(t.pageViews), (t.sessions ? (t.pageViews / t.sessions).toFixed(1) : 0) + ' per visit') +
     kpi('Clicks', number(t.clicks), (t.sessions ? (t.clicks / t.sessions).toFixed(1) : 0) + ' per visit') +
     kpi('AI requests', number(t.aiRequests), t.aiErrors ? number(t.aiErrors) + ' failed' : 'none failed') +
     kpi('Phone · Desktop', number(stats.editions.phone) + ' · ' + number(stats.editions.desktop), 'visitors by device');
+  renderAccounts();
   renderChart();
-  const maxViews = Math.max(1, ...stats.pages.map(row => row.views));
-  $('#pages').innerHTML = stats.pages.length ? '<table><thead><tr><th>Page</th><th>Visitors</th><th>Views</th><th style="width:35%"></th></tr></thead><tbody>' +
-    stats.pages.map(row => '<tr><td>'+escape(PAGE_NAMES[row.page] || row.page)+'</td><td class="num">'+number(row.visitors)+'</td><td class="num">'+number(row.views)+'</td><td>'+bar(row.views, maxViews, true)+'</td></tr>').join('') + '</tbody></table>'
-    : '<p class="empty">No page views in this period yet.</p>';
-  $('#ai').innerHTML = stats.ai.length ? '<table><thead><tr><th>Feature</th><th>Uses</th><th>Failed</th><th>Avg time</th></tr></thead><tbody>' +
-    stats.ai.map(row => '<tr><td>'+escape(AI_NAMES[row.kind] || row.kind)+'</td><td class="num">'+number(row.count)+'</td><td class="num">'+number(row.failures)+'</td><td class="num">'+row.avgSeconds+' s</td></tr>').join('') + '</tbody></table>'
-    : '<p class="empty">Nobody has used the AI in this period yet.</p>';
-  const maxClicks = Math.max(1, ...stats.topClicks.map(row => row.count));
-  $('#clicks').innerHTML = stats.topClicks.length ? '<table><thead><tr><th>Button</th><th>Page</th><th>Clicks</th><th style="width:30%"></th></tr></thead><tbody>' +
-    stats.topClicks.map(row => '<tr><td>'+escape(row.label || row.action || '—')+'</td><td>'+escape(PAGE_NAMES[row.page] || row.page || '—')+'</td><td class="num">'+number(row.count)+'</td><td>'+bar(row.count, maxClicks)+'</td></tr>').join('') + '</tbody></table>'
-    : '<p class="empty">No clicks recorded in this period yet.</p>';
-  $('#feed').innerHTML = stats.recent.length ? stats.recent.map(event => {
-    const time = new Date(event.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-    const what = event.type === 'view' ? 'Opened ' + (PAGE_NAMES[event.page] || event.page)
-      : event.type === 'ai' ? (AI_NAMES[event.action] || event.action) + (event.label === 'ok' ? '' : ' (failed)')
-      : 'Clicked “' + (event.label || event.action) + '” on ' + (PAGE_NAMES[event.page] || event.page);
-    return '<li><span class="muted">'+escape(time)+'</span><span class="tag '+escape(event.type)+'">'+escape(event.type)+'</span><span>'+escape(what)+(event.edition === 'phone' ? ' <small class="muted">· phone</small>' : '')+'</span>'+(event.user ? '<span class="tag user">'+escape(event.user)+'</span>' : '<small class="muted">guest</small>')+'</li>';
-  }).join('') : '<li class="empty">Nothing yet.</li>';
+  $('#pages').innerHTML = pagesTable(stats.pages);
+  $('#ai').innerHTML = aiTable(stats.ai);
+  $('#clicks').innerHTML = clicksTable(stats.topClicks);
+  $('#feed').innerHTML = feedList(stats.recent, true);
   $('#footer').textContent = 'Updated ' + new Date(stats.generatedAt).toLocaleString() + ' · stored in ' + (stats.storage === 'supabase' ? 'Supabase' : 'server memory');
-  drawDots();
+  mainMap.draw();
+}
+function renderAccounts() {
+  const list = stats.accounts || [];
+  $('#accountsInfo').textContent = number(list.length) + ' account' + (list.length === 1 ? '' : 's') + ' · ' + number(list.filter(a => a.lastSeen).length) + ' active in ' + periodName() + ' · ' + number(stats.guestEvents) + ' events from guests';
+  $('#accounts').innerHTML = list.length ? '<table><thead><tr><th>Account</th><th>Joined</th><th>Last seen</th><th>Stories</th><th>Visits</th><th>Page views</th><th>Clicks</th><th>AI</th><th>Most used page</th><th>Device</th><th></th></tr></thead><tbody>' +
+    list.map(a => '<tr data-user="'+escape(a.id)+'" tabindex="0" title="Open '+escape(a.username)+'’s panel"><td><div class="user-cell">'+face(a.username)+'<span>'+escape(a.username)+'<small>'+escape(a.email)+'</small></span></div></td>' +
+      '<td>'+escape(dateOf(a.createdAt))+'</td><td>'+escape(ago(a.lastSeen))+'</td><td class="num">'+number(a.stories)+'</td>' +
+      '<td class="num">'+number(a.sessions)+'</td><td class="num">'+number(a.pageViews)+'</td><td class="num">'+number(a.clicks)+'</td><td class="num">'+number(a.ai)+'</td>' +
+      '<td>'+escape(PAGE_NAMES[a.topPage] || a.topPage || '—')+'</td><td>'+escape(a.editions.map(e => e === 'phone' ? 'Phone' : 'Desktop').join(', ') || '—')+'</td><td class="open-cell">View ›</td></tr>').join('') + '</tbody></table>'
+    : '<p class="empty">No accounts yet. They appear here when people sign up on the site.</p>';
 }
 
 function renderChart() {
@@ -334,69 +337,118 @@ function renderChart() {
   $('#chart').innerHTML = svg + '</svg>';
 }
 
-// ----- Click map: a live preview of the page with the clicks drawn on top -----
-function loadPreview() {
-  const page = $('#mapPage').value, {w, h, file} = PREVIEW[mapEdition];
-  const frame = $('#mapFrame');
-  frameHeight = h;
-  frame.style.width = w + 'px';
-  frame.style.height = h + 'px';
-  frame.onload = () => prepareFrame(page);
-  // A fresh query string forces a real reload (changing only the #hash would not).
-  frame.src = '/' + file + '?preview=' + Date.now() + '#' + page;
-  sizeStage();
-}
-function prepareFrame(page) {
-  const frame = $('#mapFrame');
-  try {
-    const win = frame.contentWindow;
-    if (page !== 'projects') {
-      // Inner pages need an open story: open the sample story inside the preview.
-      const state = JSON.parse(win.localStorage.getItem('unstuck-v1') || '{}');
-      const story = state.projects?.find(entry => entry.sampleKey === 'incense-land') || state.projects?.[0];
-      if (story && win.sessionStorage.getItem('unstuck-active') !== story.id) {
-        win.sessionStorage.setItem('unstuck-active', story.id);
-        win.location.reload();
-        return;
-      }
-    } else {
-      setTimeout(() => { try { frameHeight = Math.max(PREVIEW[mapEdition].h, win.document.documentElement.scrollHeight); frame.style.height = frameHeight + 'px'; } catch {} sizeStage(); }, 400);
-    }
-  } catch {}
-  sizeStage();
-}
-function sizeStage() {
-  const stage = $('#mapStage'), {w} = PREVIEW[mapEdition];
-  const parent = getComputedStyle(stage.parentElement);
-  const available = stage.parentElement.clientWidth - parseFloat(parent.paddingLeft) - parseFloat(parent.paddingRight) - 2;
-  const scale = Math.min(1, available / w);
-  const width = w * scale, height = frameHeight * scale;
-  stage.style.width = width + 'px';
-  stage.style.height = height + 'px';
-  $('#mapFrame').style.transform = 'scale(' + scale + ')';
-  const canvas = $('#mapCanvas'), ratio = window.devicePixelRatio || 1;
-  canvas.width = width * ratio; canvas.height = height * ratio;
-  canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
-  canvas.dataset.scale = scale;
-  drawDots();
-}
-function drawDots() {
-  const canvas = $('#mapCanvas');
-  if (!stats || !canvas.width) return;
-  const page = $('#mapPage').value, ctx = canvas.getContext('2d'), ratio = window.devicePixelRatio || 1;
-  const scale = Number(canvas.dataset.scale || 1), {w, h} = PREVIEW[mapEdition];
-  const points = stats.clickPoints[mapEdition + ':' + page] || [];
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = 'rgba(255,107,87,0.38)';
-  for (const [x, y, doc] of points) {
-    ctx.beginPath();
-    ctx.arc(x * w * scale, y * (doc ? frameHeight : h) * scale, Math.max(4, 9 * scale), 0, Math.PI * 2);
-    ctx.fill();
+// ---------- click map: a clean preview of the page (logged out, sample story) with clicks drawn on top ----------
+// One of these runs on the overview (everyone) and one inside a person's panel (only them).
+function clickMap(root, source, who) {
+  let edition = 'desktop', frameHeight = 900;
+  const el = name => root.querySelector('[data-map="'+name+'"]');
+  const frame = el('frame'), canvas = el('canvas'), stage = el('stage');
+  function load() {
+    const page = el('page').value, {w, h, file} = PREVIEW[edition];
+    frameHeight = h;
+    frame.style.width = w + 'px'; frame.style.height = h + 'px';
+    frame.onload = () => {
+      if (page === 'projects') setTimeout(() => { try { frameHeight = Math.max(h, frame.contentWindow.document.documentElement.scrollHeight); frame.style.height = frameHeight + 'px'; } catch {} size(); }, 500);
+      size();
+    };
+    frame.src = '/' + file + '?preview=' + Date.now() + '#' + page;   // ?preview = clean, logged-out preview mode
+    size();
   }
-  $('#mapNote').textContent = points.length ? points.length + ' click' + (points.length === 1 ? '' : 's') + (stats.filter ? ' by ' + stats.filter.username : '') + ' on the ' + (PAGE_NAMES[page] || page) + ' (' + mapEdition + '). The preview shows this browser’s copy of the app, so content may differ slightly from what visitors saw.'
-    : 'No clicks recorded on this page (' + mapEdition + ') in this period.';
+  function size() {
+    if (!stage.offsetParent) return;
+    const {w} = PREVIEW[edition], parent = getComputedStyle(stage.parentElement);
+    const available = stage.parentElement.clientWidth - parseFloat(parent.paddingLeft) - parseFloat(parent.paddingRight) - 2;
+    const scale = Math.min(1, available / w), width = w * scale, height = frameHeight * scale, ratio = window.devicePixelRatio || 1;
+    stage.style.width = width + 'px'; stage.style.height = height + 'px';
+    frame.style.transform = 'scale(' + scale + ')';
+    canvas.width = width * ratio; canvas.height = height * ratio;
+    canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    canvas.dataset.scale = scale;
+    draw();
+  }
+  function draw() {
+    const data = source();
+    if (!data || !canvas.width) return;
+    const page = el('page').value, ctx = canvas.getContext('2d'), ratio = window.devicePixelRatio || 1;
+    const scale = Number(canvas.dataset.scale || 1), {w, h} = PREVIEW[edition];
+    const points = data.clickPoints[edition + ':' + page] || [];
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = who() ? 'rgba(124,92,224,0.42)' : 'rgba(255,107,87,0.38)';
+    for (const [x, y, doc] of points) { ctx.beginPath(); ctx.arc(x * w * scale, y * (doc ? frameHeight : h) * scale, Math.max(4, 9 * scale), 0, Math.PI * 2); ctx.fill(); }
+    const counts = PAGE_ORDER.map(key => (data.clickPoints[edition + ':' + key] || []).length);
+    el('page').querySelectorAll('option').forEach((option, i) => { option.textContent = PAGE_NAMES[option.value] + ' (' + counts[i] + ')'; });
+    el('note').textContent = (points.length ? number(points.length) + ' click' + (points.length === 1 ? '' : 's') + ' by ' + (who() || 'everyone') + ' on the ' + (PAGE_NAMES[page] || page) + ' (' + edition + '), ' + periodName() + '.'
+      : 'No clicks by ' + (who() || 'anyone') + ' on this page (' + edition + ') in ' + periodName() + '.') + ' The page behind the dots is the sample story, so layouts may differ a little from what people saw.';
+  }
+  root.querySelectorAll('[data-edition]').forEach(btn => btn.addEventListener('click', () => {
+    edition = btn.dataset.edition;
+    root.querySelectorAll('[data-edition]').forEach(other => other.setAttribute('aria-pressed', String(other === btn)));
+    load();
+  }));
+  el('page').addEventListener('change', load);
+  return {load, size, draw};
 }
+const PAGE_ORDER = ['projects','map','worldbuilding','organize','finalize'];
+const mapMarkup = () => '<div class="map-controls"><span class="mono">Page</span><select data-map="page" aria-label="Page">' +
+  PAGE_ORDER.map(key => '<option value="'+key+'">'+PAGE_NAMES[key]+'</option>').join('') + '</select>' +
+  '<span class="mono" style="margin-left:8px">Device</span><button type="button" data-edition="desktop" aria-pressed="true">Desktop</button><button type="button" data-edition="phone" aria-pressed="false">Phone</button></div>' +
+  '<div class="map-stage" data-map="stage"><iframe data-map="frame" title="Page preview" tabindex="-1" aria-hidden="true"></iframe><canvas data-map="canvas"></canvas></div><p class="map-note muted" data-map="note"></p>';
+$('#mainMap').innerHTML = mapMarkup();
+const mainMap = clickMap($('#mainMap'), () => stats, () => '');
+
+// ---------- one person's panel ----------
+let userMap = null;
+function openUser(id) {
+  userId = id;
+  const panel = $('#userPanel');
+  const known = stats?.accounts?.find(a => a.id === id);
+  $('#userBody').innerHTML = '<div class="user-head">'+face(known?.username)+'<div><h2>'+escape(known?.username || 'Loading…')+'</h2><small class="muted">'+escape(known?.email || '')+'</small></div></div><p class="empty">Loading…</p>';
+  if (!panel.open) panel.showModal();
+  panel.scrollTop = 0;
+  loadUser(id);
+}
+async function loadUser(id) {
+  try {
+    const response = await fetch('/api/admin/user?days=' + days + '&account=' + encodeURIComponent(id), {cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load this account.');
+    if (id !== userId) return;
+    user = data;
+    renderUser();
+  } catch (error) { $('#userBody').innerHTML = '<p class="banner error">'+escape(error.message)+'</p>'; }
+}
+const count = (n, word) => '<span><b>'+number(n)+'</b> '+word+(n === 1 ? '' : 's')+'</span>';
+function renderUser() {
+  const a = user.account, t = user.totals, own = user.stories.filter(s => !s.sample), sample = user.stories.find(s => s.sample);
+  const story = s => '<li class="story'+(s.sample ? ' sample' : '')+'"><div><strong>'+escape(s.name)+'</strong>'+(s.sample ? ' <span class="tag">sample story</span>' : '')+(s.finished ? ' <span class="tag ok">finished</span>' : '')+
+    '<small class="muted">'+(s.created ? 'Created ' + escape(dateOf(s.created)) : s.sample ? 'Comes with every account' : 'Created before dates were recorded')+'</small></div>'+
+    '<div class="story-stats">'+[[s.beats,'beat'],[s.characters,'character'],[s.places,'place'],[s.conflicts,'conflict'],[s.words,'word']].map(([n,w])=>count(n,w)).join('')+(s.worldFields ? count(s.worldFields,'world rule') : '')+(s.portraits ? count(s.portraits,'portrait') : '')+'</div></li>';
+  $('#userBody').innerHTML =
+    '<div class="user-head">'+face(a.username)+'<div><h2>'+escape(a.username)+'</h2><small class="muted">'+escape(a.email)+'</small></div>'+
+      '<dl class="user-facts"><div><dt>Joined</dt><dd>'+escape(dateOf(a.createdAt))+'</dd></div><div><dt>Last login</dt><dd>'+escape(ago(a.lastLogin))+'</dd></div><div><dt>Last seen</dt><dd>'+escape(ago(a.lastSeen))+'</dd></div></dl>'+
+      '<a class="button" href="/api/admin/export.csv?days='+days+'&account='+encodeURIComponent(a.id)+'">Export their CSV</a></div>'+
+    '<p class="user-period muted">Showing '+escape(a.username)+'’s activity in '+periodName()+'. Change the period at the top of the page.</p>'+
+    '<section class="kpis small">'+kpi('Visits', number(t.sessions), number(t.visitors) + ' browser' + (t.visitors === 1 ? '' : 's'))+kpi('Page views', number(t.pageViews), (t.sessions ? (t.pageViews / t.sessions).toFixed(1) : 0) + ' per visit')+
+      kpi('Clicks', number(t.clicks), (t.sessions ? (t.clicks / t.sessions).toFixed(1) : 0) + ' per visit')+kpi('AI requests', number(t.aiRequests), t.aiErrors ? number(t.aiErrors) + ' failed' : 'none failed')+kpi('Stories', number(own.length), 'of their own')+'</section>'+
+    '<section class="card"><div class="card-head"><h2>Stories</h2><small class="muted">'+(user.storiesSavedAt ? 'Last saved ' + escape(ago(user.storiesSavedAt)) : 'Nothing saved yet')+'. Titles and counts only; the story text stays private.</small></div>'+
+      (own.length || sample ? '<ul class="stories">'+own.map(story).join('')+(sample ? story(sample) : '')+'</ul>' : '<p class="empty">'+escape(a.username)+' hasn’t created a story yet.</p>')+
+      (!own.length && sample ? '<p class="muted note">'+escape(a.username)+' hasn’t created a story of their own yet.</p>' : '')+'</section>'+
+    '<section class="card"><div class="card-head"><h2>'+escape(a.username)+'’s click map</h2><small class="muted">Only their clicks. Each dot is one click.</small></div><div data-user-map></div></section>'+
+    '<div class="grid-2"><section class="card"><div class="card-head"><h2>Pages</h2></div>'+pagesTable(user.pages)+'</section><section class="card"><div class="card-head"><h2>AI usage</h2></div>'+aiTable(user.ai)+'</section></div>'+
+    '<section class="card"><div class="card-head"><h2>Most-clicked buttons</h2></div>'+clicksTable(user.topClicks)+'</section>'+
+    '<section class="card"><div class="card-head"><h2>Recent activity</h2></div><ul class="feed">'+feedList(user.recent, false)+'</ul></section>';
+  $('#userTitle').textContent = a.username;
+  const holder = $('#userBody [data-user-map]');
+  holder.innerHTML = mapMarkup();
+  userMap = clickMap(holder, () => user, () => a.username);
+  userMap.load();
+}
+$('#userClose').addEventListener('click', () => $('#userPanel').close());
+$('#userPanel').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });   // click outside closes
+$('#userPanel').addEventListener('close', () => { userId = ''; user = null; userMap = null; $('#userBody').innerHTML = ''; });
+document.addEventListener('click', event => { const row = event.target.closest('[data-user]'); if (row && row.dataset.user) openUser(row.dataset.user); });
+document.addEventListener('keydown', event => { const row = event.target.closest?.('tr[data-user]'); if (row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openUser(row.dataset.user); } });
 
 // ----- Opt out: don't count this browser's own visits -----
 function renderOptOut() {
@@ -409,17 +461,12 @@ $('#optout').addEventListener('click', () => {
 });
 
 document.querySelectorAll('[data-days]').forEach(btn => btn.addEventListener('click', () => { days = Number(btn.dataset.days); localStorage.setItem('unstuck-admin-days', days); load(); }));
-document.querySelectorAll('[data-edition]').forEach(btn => btn.addEventListener('click', () => {
-  mapEdition = btn.dataset.edition;
-  document.querySelectorAll('[data-edition]').forEach(other => other.setAttribute('aria-pressed', String(other === btn)));
-  loadPreview();
-}));
-$('#mapPage').addEventListener('change', loadPreview);
 $('#refresh').addEventListener('click', load);
-window.addEventListener('resize', sizeStage);
+window.addEventListener('resize', () => { mainMap.size(); userMap?.size(); });
 setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60_000);
+if (location.hash) history.replaceState(null, '', location.pathname);   // older links (#account=…) open the overview
 renderOptOut();
-loadPreview();
+mainMap.load();
 load();
 
 // Dark / light switch, shared with the main site (same browser setting)
@@ -432,7 +479,7 @@ $('#themeToggle').addEventListener('click', () => {
   if (dark) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
   try { localStorage.setItem('unstuck-theme', dark ? 'dark' : 'light'); } catch {}
   updateThemeButton();
-  if ($("#mapFrame")?.src) loadPreview();
+  mainMap.load(); userMap?.load();
 });
 updateThemeButton();
 </script>

@@ -564,6 +564,37 @@ async function handleAdmin(req, res, pathname, searchParams) {
     summary.recent = summary.recent.map(entry => ({ ...entry, user: entry.account ? names.get(entry.account)?.username || '(deleted account)' : null }));
     return send(res, 200, summary, { 'Cache-Control': 'no-store' });
   }
+  if (pathname === '/api/admin/user') {
+    // One person's detail panel: their own stats, click map and stories (titles and counts only, never the text).
+    const id = filter && filter !== 'guests' ? filter : '';
+    const row = names.get(id);
+    if (!id || (!row && !events.some(event => accountOf(event) === id))) return send(res, 404, { error: 'Account not found.' });
+    let stories = [], savedAt = null;
+    try {
+      const saved = useDatabase
+        ? (await supabase('GET', STORIES_TABLE, 'select=data,updated_at&limit=1&account_id=eq.' + encodeURIComponent(id)))[0]
+        : memoryStories.get(id);
+      savedAt = saved?.updated_at || null;
+      const words = text => (String(text || '').match(/\S+/g) || []).length;
+      stories = (saved?.data?.projects || []).map(project => {
+        const items = Array.isArray(project.items) ? project.items : [];
+        const count = category => items.filter(item => item.category === category).length;
+        return {
+          name: String(project.name || 'Untitled').slice(0, 120), sample: Boolean(project.sampleKey), created: project.created || null,
+          beats: count('Events'), characters: count('Characters'), places: count('Locations'), conflicts: count('Conflicts'),
+          notes: items.length, words: items.reduce((sum, item) => sum + words(item.title) + words(item.body), 0),
+          worldFields: Object.values(project.world || {}).filter(value => String(value || '').trim()).length,
+          portraits: items.filter(item => item.image).length, finished: Boolean(project.final)
+        };
+      }).sort((a, b) => a.sample - b.sample || String(b.created || '').localeCompare(String(a.created || '')));
+    } catch (error) { console.error(error.message); }
+    const mine = events.filter(event => accountOf(event) === id);
+    const summary = summarise(mine, days);
+    summary.account = { id, username: row?.username || '(deleted account)', email: row?.email || '', createdAt: row?.created_at || null, lastLogin: row?.last_login || null, lastSeen: mine.at(-1)?.ts || null };
+    summary.stories = stories;
+    summary.storiesSavedAt = savedAt;
+    return send(res, 200, summary, { 'Cache-Control': 'no-store' });
+  }
   if (pathname === '/api/admin/export.csv') {
     const columns = ['ts', 'type', 'page', 'action', 'label', 'edition', 'x', 'y', 'vw', 'vh', 'visitor', 'session', 'account', 'username'];
     const cell = value => { const text = value === null || value === undefined ? '' : String(value); return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text; };

@@ -855,12 +855,25 @@ function updateIssueFix(p,item,body) {
 const phone = document.documentElement.dataset.edition === 'phone';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const id = () => globalThis.crypto?.randomUUID?.() ?? String(Date.now() + Math.random());
-const makeProject = name => ({id:id(),name,final:null,links:[],items:[]});
+// Story Map zoom: 20%–250%. The + / − buttons and keys step through familiar sizes;
+// pinch and Ctrl+scroll move smoothly between them.
+const ZOOM_MIN = .2, ZOOM_MAX = 2.5;
+const ZOOM_LEVELS = [.2,.25,.33,.5,.67,.75,.9,1,1.1,1.25,1.5,1.75,2,2.5];
+const clampZoom = z => Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,Number.isFinite(z) ? z : 1));
+function nextZoomLevel(z, direction) {
+  if (direction > 0) return ZOOM_LEVELS.find(level=>level > z+.005) ?? ZOOM_MAX;
+  return [...ZOOM_LEVELS].reverse().find(level=>level < z-.005) ?? ZOOM_MIN;
+}
+const makeProject = name => ({id:id(),name,final:null,links:[],items:[],created:new Date().toISOString()});
 // Stories live in this browser for guests ('unstuck-v1'). When someone is signed in they are saved to
 // their account on the server, with a copy in this browser ('unstuck-v1:<account id>') so pages open fast.
 const GUEST_KEY = 'unstuck-v1';
+// Inside the admin page's click map the app runs as a clean preview: logged out, sample story only,
+// nothing saved, no tutorial, not counted. So the admin never sees their own account's stories there.
+const PREVIEW_MODE = window.top !== window && new URLSearchParams(location.search).has('preview');
 const AUTH_KEY = 'unstuck-auth';
 function readSession() {
+  if (PREVIEW_MODE) return null;
   for (const [store, remember] of [[localStorage, true], [sessionStorage, false]]) {
     try { const saved = JSON.parse(store.getItem(AUTH_KEY)); if (saved?.token && saved?.account?.id) return {...saved, remember}; } catch {}
   }
@@ -898,9 +911,10 @@ function prepareState(raw) {
   return state;
 }
 const readStored = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
-let state = prepareState(readStored(storeKey));
+let state = prepareState(PREVIEW_MODE ? null : readStored(storeKey));
 let activeId;
 try { activeId = sessionStorage.getItem('unstuck-active'); } catch {}
+if (PREVIEW_MODE) activeId = location.hash && location.hash !== '#projects' ? state.projects.find(entry=>entry.sampleKey)?.id : null;
 const project = () => state.projects.find(item => item.id === activeId);
 const modKey = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
 
@@ -913,7 +927,8 @@ function markTourSeen(key) {
   state.tourSeen = {...(state.tourSeen || {}), [key]:true};
   if (undoHistory.current !== null) { undoHistory.current = JSON.stringify(state); persist(true); }
 }
-function persist(changed = true) { try { localStorage.setItem(storeKey,undoHistory.current); } catch {} if (changed) scheduleCloudSave(); }
+function persist(changed = true) {
+  if (PREVIEW_MODE) return; try { localStorage.setItem(storeKey,undoHistory.current); } catch {} if (changed) scheduleCloudSave(); }
 function save() {
   const json = JSON.stringify(state);
   const changed = undoHistory.current !== null && json !== undoHistory.current;
@@ -1351,6 +1366,7 @@ function startGraph() {
   const canvas = surface.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const view = timeline, p = project();
+  view.z = clampZoom(view.z || 1);   // older saves could be far outside today's zoom range
   const issues = openIssues(p), knot = issues.length>0;
   const beats = p.items.filter(item=>['Plot','Events'].includes(item.category) && !item.alternate)
     .sort((a,b)=>beatOrder(a,p)-beatOrder(b,p));
@@ -1555,7 +1571,8 @@ function startGraph() {
     view.y += dy/scale;
   }
   function zoom(multiplier, anchor) {
-    const next = Math.max(.02,Math.min(32,view.z*multiplier));
+    const next = clampZoom(view.z*multiplier);
+    if (next === view.z) return;
     if (anchor) {
       const layout = canvasLayout(surface);
       const delta = (1/next-1/view.z)/layout.factor;
@@ -1656,7 +1673,7 @@ function startGraph() {
     });
     const availW = surface.clientWidth-layout.left-80, availH = surface.clientHeight-220;
     const size = Math.max(.01,Math.min(availW/Math.max(1,u1-u0),availH/Math.max(1,v1-v0),4));
-    view.z = Math.max(.02,Math.min(32,size/layout.factor));
+    view.z = clampZoom(Math.min(1,size/layout.factor));   // Fit zooms out to show everything, never in past 100%
     view.x = -(u0+u1)/2; view.y = -(v0+v1)/2;
     draw();
   }
@@ -1777,7 +1794,8 @@ function startGraph() {
     event.preventDefault();
     const unit = event.deltaMode===1 ? 16 : event.deltaMode===2 ? surface.clientHeight : 1;
     if (event.ctrlKey || event.metaKey) {
-      if (!nativePinch) zoom(Math.exp(-event.deltaY*unit*.009),localPoint(event.clientX,event.clientY));
+      // One mouse-wheel notch ≈ 18%; trackpads send small steps, so they stay smooth.
+      if (!nativePinch) zoom(Math.exp(-Math.max(-50,Math.min(50,event.deltaY*unit))*.0033),localPoint(event.clientX,event.clientY));
     } else {
       pan(-event.deltaX*unit,-event.deltaY*unit);
       draw();
@@ -1817,7 +1835,7 @@ function startGraph() {
     }
     selectNode(nodeId);
   }
-  graph = {draw,zoom,focusNode,selectAll,fit,clearSelection:()=>selectNode(null),reset() {
+  graph = {draw,zoom,zoomStep:direction=>zoom(nextZoomLevel(view.z,direction)/view.z),focusNode,selectAll,fit,clearSelection:()=>selectNode(null),reset() {
     Object.assign(view,{x:0,y:0,z:1,ax:.25,ay:-.35});
     draw();
   }};
@@ -1918,9 +1936,9 @@ document.addEventListener('click',event => {
     case 'auth-mode': authDialog(arg, authReason); return;
     case 'auth-local': accountsOnline = false; $('#dialog').close(); setTimeout(()=>document.querySelector('[data-action="new-project"]')?.click()); return;
     case 'logout': logOut(); return;
-    case 'in': graph.zoom(1.25); return;
+    case 'in': graph.zoomStep(1); return;
     case 'fit': graph.fit(); return;
-    case 'out': graph.zoom(.8); return;
+    case 'out': graph.zoomStep(-1); return;
     case 'reset': graph.reset(); return;
     case 'focus': graph.focusNode(arg); return;
     case 'note': editItem(); return;
@@ -2058,6 +2076,11 @@ document.addEventListener('keydown',event=>{
   const key = event.key.toLowerCase();
   if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 'a' && graph && page === 'map' && !event.target.closest('input, textarea, select, [contenteditable]') && !$('#dialog').open) {
     event.preventDefault(); graph.selectAll(); return;
+  }
+  if (!event.ctrlKey && !event.metaKey && !event.altKey && graph && page === 'map' && ['+','=','-','_','0'].includes(event.key) && !event.target.closest('input, textarea, select, [contenteditable]') && !$('#dialog').open) {
+    event.preventDefault();
+    if (event.key === '0') graph.reset(); else graph.zoomStep(event.key === '-' || event.key === '_' ? -1 : 1);
+    return;
   }
   if (event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === 'Digit1' && graph && page === 'map' && !event.target.closest('input, textarea, select, [contenteditable]') && !$('#dialog').open) {
     event.preventDefault(); graph.fit(); return;
@@ -3502,7 +3525,7 @@ function showStep(){
 }
 globalThis.inktrigueTour = force => startTour(force);   // lets other parts of the page offer the tutorial
 function startTour(force){
-  const steps = T[page]; if (!steps) return;
+  const steps = T[page]; if (!steps || PREVIEW_MODE) return;
   if (!force) { if (seen.has(page) || state.tourSeen?.[page]) return; seen.add(page); markTourSeen(page); }
   endTour(); tour = {steps,i:0,nodes:[]};
   addEventListener('scroll',place,true); addEventListener('resize',place);
